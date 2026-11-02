@@ -1,5 +1,5 @@
 /* =========================================================
-   Customized Wale – site script
+   MG Print – site script
    ---------------------------------------------------------
    EDIT THE SETTINGS BELOW. Everything else works on its own.
    A price of 0 shows as "₹ ___" until you fill it in.
@@ -59,9 +59,6 @@ const FRAME_OPTIONS = {
     { label: "8 × 8 in", price: 0 }, { label: "12 × 12 in", price: 0 },
     { label: "16 × 16 in", price: 0 }, { label: "20 × 20 in", price: 0 } ] },
 };
-
-// Sample photo shown on every product until the customer uploads their own
-const SAMPLE_PHOTO = "image/sample-photo.jpg";
 
 // Every product: one "your photo" print. The designer opens right on the product page.
 const PHOTO_ONLY = [{ name: "Your Photo", tag: "Custom photo", layout: "full", bg: "#EFE4D3", fg: "#FFFFFF", title: "" }];
@@ -756,7 +753,7 @@ function updateCartCount() {
 /* ---- WhatsApp links ---- */
 function setupWhatsApp() {
   document.querySelectorAll(".wa-link").forEach((a) => {
-    const msg = encodeURIComponent(a.dataset.msg || "Hi Customized Wale");
+    const msg = encodeURIComponent(a.dataset.msg || "Hi MG Print");
     a.href = "https://wa.me/" + SETTINGS.whatsapp + "?text=" + msg;
     a.target = "_blank";
     a.rel = "noopener";
@@ -841,7 +838,7 @@ function drawnMugHTML(m, pr) {
 function thumbHTML(x, alt) {
   const p = x.item && PRODUCT_PAGES[x.item];
   const first = p && p.types[0];
-  const mock = p ? `<div class="obj-stage">${mockupHTML({ ...p, keySpec: first.key }, designsFor(p)[0], p.samplePhoto || SAMPLE_PHOTO)}</div>` : "";
+  const mock = p ? `<div class="obj-stage">${mockupHTML({ ...p, keySpec: first.key }, designsFor(p)[0], p.samplePhoto)}</div>` : "";
   const img = x.image ? `<img class="thumb-photo" src="${esc(x.image)}" alt="${esc(alt)}" onerror="this.remove()">` : "";
   return mock + img || "[photo]";
 }
@@ -876,6 +873,37 @@ function renderHome() {
   const grid = $("product-grid");
   if (grid) grid.innerHTML = PRODUCTS.map(productCard).join("");
 }
+
+// Homepage banner slider: arrows, dots and auto-advance every 5 seconds
+function setupSlider() {
+  const track = $("slides");
+  if (!track) return;
+  const count = track.children.length;
+  const dots = $("slide-dots");
+  const current = () => Math.round(track.scrollLeft / track.clientWidth);
+  const go = (i) => track.scrollTo({ left: ((i + count) % count) * track.clientWidth });
+  dots.innerHTML = Array.from({ length: count }, (_, i) => `<button type="button" aria-label="Show banner ${i + 1}"></button>`).join("");
+  const mark = () => [...dots.children].forEach((d, i) => d.classList.toggle("active", i === current()));
+  dots.addEventListener("click", (e) => { const i = [...dots.children].indexOf(e.target); if (i >= 0) go(i); });
+  $("slide-prev").addEventListener("click", () => go(current() - 1));
+  $("slide-next").addEventListener("click", () => go(current() + 1));
+  track.addEventListener("scroll", mark, { passive: true });
+  mark();
+  let paused = false;
+  track.parentElement.addEventListener("mouseenter", () => (paused = true));
+  track.parentElement.addEventListener("mouseleave", () => (paused = false));
+  if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    setInterval(() => { if (!paused && !document.hidden) go(current() + 1); }, 5000);
+  }
+}
+
+// Arrow buttons that scroll a row sideways (e.g. customer reviews)
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-scroll]");
+  if (!b) return;
+  const row = $(b.dataset.scroll);
+  row.scrollBy({ left: Number(b.dataset.dir) * row.clientWidth * 0.8, behavior: "smooth" });
+});
 
 /* ---- Product page ---- */
 function setupProductPage() {
@@ -975,7 +1003,7 @@ function setupProductPage() {
     if (!state.photo) { $("photo-alert").hidden = false; return; }
     const opt = FRAME_OPTIONS[state.shape];
     const size = opt.sizes[state.size];
-    const msg = `Hi Customized Wale, I want to order:
+    const msg = `Hi MG Print, I want to order:
 Acrylic Photo Frame – ${opt.label}, ${size.label}
 Quantity: ${state.qty}
 Message on frame: ${state.caption || "(none)"}
@@ -1028,7 +1056,7 @@ function renderDetails(p) {
   if (x.steps) {
     parts.push(`${p.details ? `<h3 class="details-sub">How to order</h3>` : ""}<div class="feature-grid steps-grid">${x.steps.map((s, i) =>
       `<div class="feature"><span class="feature-num step-badge">${i + 1}</span><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p></div>`
-    ).join("")}</div>${x.stepsNote ? `<p class="small-note details-note"><a class="wa-link" data-msg="Hi Customized Wale, I need help with my ${esc(p.name.toLowerCase())} design." href="#">${esc(x.stepsNote)}</a></p>` : ""}`);
+    ).join("")}</div>${x.stepsNote ? `<p class="small-note details-note"><a class="wa-link" data-msg="Hi MG Print, I need help with my ${esc(p.name.toLowerCase())} design." href="#">${esc(x.stepsNote)}</a></p>` : ""}`);
   }
   const cards = [];
   if (x.specs) {
@@ -1043,7 +1071,7 @@ function renderDetails(p) {
   }
   if (x.bulk) {
     cards.push(block("Bulk pricing", x.bulk.map((b) => `<div class="spec"><span>${esc(b.qty)}</span><b>${rupees(b.price)} / piece</b></div>`).join("") +
-      `<p class="small-note">Ordering for a team, school, event or business? <a class="wa-link" data-msg="Hi Customized Wale, I want a bulk quote for ${esc(p.title.toLowerCase())}." href="#">Get a bulk quote on WhatsApp</a></p>`));
+      `<p class="small-note">Ordering for a team, school, event or business? <a class="wa-link" data-msg="Hi MG Print, I want a bulk quote for ${esc(p.title.toLowerCase())}." href="#">Get a bulk quote on WhatsApp</a></p>`));
   }
   if (x.brands) {
     cards.push(block("Supported brands", `<div class="brand-list">${x.brands.map((b) => `<span>${esc(b)}</span>`).join("")}</div>` +
@@ -1084,7 +1112,7 @@ function renderPhonePicker(p, key) {
           <span class="brand-mark">${esc(b.name.charAt(0))}</span>
           <b>${esc(b.name)}</b><small>${b.models.length} models</small>
         </a>`).join("")}</div>
-      ${request("Hi Customized Wale, I want a mobile case. My phone is: ")}`;
+      ${request("Hi MG Print, I want a mobile case. My phone is: ")}`;
     return null;
   }
 
@@ -1097,7 +1125,7 @@ function renderPhonePicker(p, key) {
       <div class="model-grid" id="model-grid">${brand.models.map((m) =>
         `<a class="model-tile" href="${base}&brand=${encodeURIComponent(brand.key)}&model=${encodeURIComponent(m)}">${esc(m)}</a>`).join("")}</div>
       <p class="small-note" id="model-none" hidden>No model matches your search.</p>
-      ${request(`Hi Customized Wale, I want a mobile case for my ${brand.name} phone. My model is: `)}`;
+      ${request(`Hi MG Print, I want a mobile case for my ${brand.name} phone. My model is: `)}`;
     $("model-search").addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
       let shown = 0;
@@ -1158,13 +1186,13 @@ function setupDesignPage() {
   if (colorList()[askedColor]) state.color = askedColor;
 
   // Page text for this product
-  document.title = `Personalised ${p.title} – Customized Wale`;
+  document.title = `Personalised ${p.title} – MG Print`;
   $("crumb").textContent = p.title;
   $("page-title").textContent = p.title;
   $("page-intro").textContent = p.intro;
   $("about-title").textContent = "About our " + p.title.toLowerCase();
   $("about-text").textContent = p.about;
-  $("wa-float").dataset.msg = `Hi Customized Wale, I have a question about ${p.title.toLowerCase()}.`;
+  $("wa-float").dataset.msg = `Hi MG Print, I have a question about ${p.title.toLowerCase()}.`;
   $("d-type-label").textContent = "1. " + p.typeLabel;
   $("d-photo-label").innerHTML = `2. Upload your ${p.designs === POLO_DESIGNS ? "logo" : "photo"}` +(p.photoOptional ? " <span>(optional)</span>" : "");
   $("d-text-label").innerHTML = `3. ${esc(p.textLabel || "Add a name or message")}` + (p.photoOptional ? "" : " <span>(optional)</span>");
@@ -1188,7 +1216,7 @@ function setupDesignPage() {
     state.extra = phone;
     $("d-extra").value = phone;
     $("d-extra").readOnly = true;
-    document.title = `${phone} Case – Customized Wale`;
+    document.title = `${phone} Case – MG Print`;
   }
 
   const inline = !!phone || !!p.direct;
@@ -1227,8 +1255,9 @@ function setupDesignPage() {
   function renderDesigner() {
     const d = designs[state.design];
     const type = p.types[state.type];
-    $("d-mockup").innerHTML = mockupHTML(shown(), d, state.photo || p.samplePhoto || SAMPLE_PHOTO, state.name, accentFor(d));
-    $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device" : "Showing a sample photo — upload yours to see it on your product";
+    $("d-mockup").innerHTML = mockupHTML(shown(), d, state.photo || p.samplePhoto, state.name, accentFor(d));
+    $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device"
+      : p.samplePhoto ? "Showing a sample photo — upload yours to see it on your product" : "Upload your photo to see it on your product";
     $("d-tag").textContent = d.tag;
     $("d-title").textContent = phone ? `${phone} Case` : p.direct ? p.name : `${d.name} ${p.name}`;
     // Group buttons (e.g. MDF / Metal) – the options below show only the chosen group
@@ -1368,7 +1397,7 @@ function setupDesignPage() {
     if (showProblem()) return;
     const type = p.types[state.type];
     const lines = [
-      "Hi Customized Wale, I want to order:",
+      "Hi MG Print, I want to order:",
       `${p.name} – ${type.label}` + (colorOf() ? ` (${colorLabel()}: ${colorOf().name})` : ""),
       `Quantity: ${state.qty}`,
       `Text: ${state.name || "(none)"}`,
@@ -1406,5 +1435,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setupWhatsApp();
   updateCartCount();
   renderHome();
+  setupSlider();
   setupProductPage();
 });
