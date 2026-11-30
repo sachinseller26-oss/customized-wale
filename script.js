@@ -63,6 +63,21 @@ const FRAME_OPTIONS = {
 // Every product: one "your photo" print. The designer opens right on the product page.
 const PHOTO_ONLY = [{ name: "Your Photo", tag: "Custom photo", layout: "full", bg: "#EFE4D3", fg: "#FFFFFF", title: "" }];
 
+// T-shirts & hoodies: the photo sits straight on the cloth and can be resized, moved and rotated
+const GARMENT_DESIGNS = [{ name: "Your Design", tag: "Custom print", layout: "free", bg: "transparent", fg: "#161616", title: "" }];
+// Print positions on T-shirts & hoodies (view = which side of the garment it's on).
+// Left/right are the wearer's, so the left chest shows on the right of the picture.
+// Each product lists where every position starts in its "places" (left, top, width, height in %):
+// "photo" on the white product photo, "drawn" on the drawn garment. The photo can then be moved anywhere.
+const PRINT_PLACES = {
+  front: { label: "Front", view: "front" },
+  lchest: { label: "Left chest", view: "front" },
+  rchest: { label: "Right chest", view: "front" },
+  lsleeve: { label: "Left sleeve", view: "front" },
+  rsleeve: { label: "Right sleeve", view: "front" },
+  back: { label: "Back", view: "back" },
+};
+
 // Nameplates: text-only until a photo is uploaded, then photo + name
 const NAMEPLATE_DESIGNS = [
   { name: "Nameplate", tag: "Custom nameplate", layout: "text", bg: "#0B5A55", fg: "#FFF8EE", title: "Welcome" },
@@ -563,16 +578,23 @@ const PRODUCT_PAGES = {
   },
   tshirts: {
     name: "Photo T-Shirt", title: "T-Shirts", shape: "tshirt", photo: { src: "image/mockups/tshirt.jpg", ar: "600 / 570", box: [34.2, 19.3, 31.7, 40.4] }, typeLabel: "Choose size",
-    colorLabel: "T-shirt colour", colors: GARMENT_COLORS,
-    intro: "Wear your memories. Choose a size and colour, upload a photo or logo and add a name — printed on a soft, comfortable T-shirt.",
+    colorLabel: "T-shirt colour", colors: GARMENT_COLORS, designs: GARMENT_DESIGNS, sides: true,
+    places: {
+      front: { photo: [34.2, 19.3, 31.7, 40.4], drawn: [33, 24, 34, 36] },
+      lchest: { photo: [55, 22, 12, 12], drawn: [58, 19, 13, 13] },
+      rchest: { photo: [33, 22, 12, 12], drawn: [29, 19, 13, 13] },
+      lsleeve: { photo: [83, 25, 9, 9], drawn: [84, 22, 10, 10] },
+      rsleeve: { photo: [8, 25, 9, 9], drawn: [6, 22, 10, 10] },
+      back: { drawn: [30, 16, 40, 46] },
+    },
+    intro: "Wear your memories. Choose a size and colour, upload a photo or logo for the front, back or both, then resize and place it exactly where you want.",
     about: "A soft, breathable unisex T-shirt printed with your photo, name or logo. Great for birthdays, couples, family trips, teams, events and businesses. Order one piece or many — bulk orders get special pricing.",
-    extra: { label: "Print position", placeholder: "Front, back or both", required: true },
     types: SIZES.map((s) => ({ label: s, note: "", price: 0 })),
     // Detailed description shown below the designs. Text in [brackets] is for you to fill in.
     details: {
       highlights: [
         { title: "Bright, long-lasting print", text: "Your photo, logo or text is printed with high-quality inks that stay bright wash after wash." },
-        { title: "Front, back or both", text: "Print on the chest, across the back, or on both sides — just choose the print position when you order." },
+        { title: "Front, back or both", text: "Print on the chest, across the back, or on both sides — switch between Front and Back in the designer and add a photo to each." },
         { title: "Unisex regular fit", text: "A comfortable straight cut that suits men, women and teens. Sizes S to XXL." },
         { title: "Soft, breathable fabric", text: "[e.g. 100% cotton, 180 GSM] — gentle on the skin and comfortable to wear all day." },
       ],
@@ -606,7 +628,7 @@ const PRODUCT_PAGES = {
       ],
       faqs: [
         ["Can I print a logo instead of a photo?", "Yes. Upload your logo as a JPG or PNG — a high-resolution file with a plain background prints best."],
-        ["Can I print on the back?", "Yes — front, back or both. Choose the print position when you order."],
+        ["Can I print on the back?", "Yes — front, back or both. Tap Back in the designer to flip the T-shirt and add a photo or text there."],
         ["Is there a minimum order?", "No, you can order a single T-shirt. Bulk orders for teams, events and businesses get special pricing."],
         ["Which size should I choose?", "Check the size chart on this page. Measure a T-shirt that fits you well, laid flat, and pick the closest size."],
       ],
@@ -668,14 +690,22 @@ const PRODUCT_PAGES = {
   },
   hoodies: {
     name: "Custom Hoodie", title: "Hoodies", shape: "hoodie", photo: { src: "image/mockups/hoodie.jpg", ar: "1 / 1", box: [34.2, 24.2, 31.7, 30] }, typeLabel: "Choose size",
-    colorLabel: "Hoodie colour", colors: HOODIE_COLORS,
-    intro: "A cosy hoodie with your photo or name on it. Choose a size and colour, upload a photo and add a name.",
-    about: "Warm fleece hoodie with your design printed on the front.",
+    colorLabel: "Hoodie colour", colors: HOODIE_COLORS, designs: GARMENT_DESIGNS, sides: true,
+    places: {
+      front: { photo: [34.2, 24.2, 31.7, 30], drawn: [35, 27, 30, 32] },
+      lchest: { photo: [56, 25, 9, 10], drawn: [57, 21, 12, 12] },
+      rchest: { photo: [33, 25, 9, 10], drawn: [31, 21, 12, 12] },
+      lsleeve: { photo: [76, 34, 7, 12], drawn: [81, 28, 9, 13] },
+      rsleeve: { photo: [17, 34, 7, 12], drawn: [10, 28, 9, 13] },
+      back: { drawn: [31, 29, 38, 40] },
+    },
+    intro: "A cosy hoodie with your photo or name on it. Choose a size and colour, add a photo to the front, back or both, and place it where you want.",
+    about: "Warm fleece hoodie with your design printed on the front, back or both.",
     types: SIZES.map((s) => ({ label: s, note: "", price: 0 })),
     details: {
       highlights: [
         { title: "Warm & cosy", text: "Soft fleece inside to keep you warm on cool days." },
-        { title: "Your photo on the front", text: "Your photo, name or logo printed boldly on the chest." },
+        { title: "Front, back or both", text: "Your photo, name or logo printed on the chest, across the back, or both." },
         { title: "Five colours", text: "White, Black, Grey Melange, Navy Blue and Maroon." },
         { title: "Kangaroo pocket", text: "A roomy front pocket and an adjustable drawstring hood." },
       ],
@@ -684,7 +714,7 @@ const PRODUCT_PAGES = {
         ["Fit", "Unisex regular fit"],
         ["Sizes", "S, M, L, XL, XXL"],
         ["Colours", "White, Black, Grey Melange, Navy Blue, Maroon"],
-        ["Print", "Front chest print"],
+        ["Print", "Front, back or both"],
       ],
       care: ["Turn inside out before washing", "Wash in cold water with similar colours", "Do not iron directly on the print", "Dry in shade"],
       faqs: [
@@ -774,16 +804,55 @@ const PHOTO_ICON = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" s
 const pageLink = (item) => "customize.html?item=" + encodeURIComponent(item);
 const designsFor = (p) => p.designs || PHOTO_ONLY;
 
-function printHTML(d, photo, name) {
+// Customer's size (%), stretch (width/height %), move (% of the print box) and rotation (°) for a photo
+const adjTransform = (a) => `translate(${a.x}%, ${a.y}%) rotate(${a.rot}deg) scale(${(a.scale * a.sw) / 10000}, ${(a.scale * a.sh) / 10000})`;
+
+// Shapes the photo can be cut to. pts(w, h) gives the outline around the centre, in px of the fitted photo (w × h).
+// "fit" shapes use the shorter side so they stay round/square; the others fill the whole photo.
+const ring = (rx, ry, n = 64) => Array.from({ length: n }, (_, i) => [rx * Math.cos((i / n) * 2 * Math.PI), ry * Math.sin((i / n) * 2 * Math.PI)]);
+const PHOTO_SHAPES = {
+  none: { label: "Original" },
+  square: { label: "Square", fit: true, pts: (s) => [[-s, -s], [s, -s], [s, s], [-s, s]] },
+  circle: { label: "Circle", fit: true, pts: (s) => ring(s, s) },
+  oval: { label: "Oval", pts: (w, h) => ring(w, h) },
+  rounded: { label: "Rounded", pts: (w, h) => {
+    const r = Math.min(w, h) * 0.25;
+    return [[1, 1], [-1, 1], [-1, -1], [1, -1]].flatMap(([sx, sy], c) => Array.from({ length: 9 }, (_, i) => {
+      const t = ((c + i / 8) * Math.PI) / 2;
+      return [sx * (w - r) + r * Math.cos(t), sy * (h - r) + r * Math.sin(t)];
+    }));
+  } },
+  heart: { label: "Heart", fit: true, pts: (s) => Array.from({ length: 72 }, (_, i) => {
+    const t = (i / 72) * 2 * Math.PI, k = s / 16;
+    return [k * 16 * Math.sin(t) ** 3, -k * (13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t) + 2.5)];
+  }) },
+  star: { label: "Star", fit: true, pts: (s) => Array.from({ length: 10 }, (_, i) => {
+    const t = (i / 10) * 2 * Math.PI - Math.PI / 2, r = i % 2 ? s * 0.45 : s;
+    return [r * Math.cos(t), r * Math.sin(t) + s * 0.1];
+  }) },
+  hexagon: { label: "Hexagon", fit: true, pts: (s) => ring(s, s, 6).map(([x, y]) => [y, x]) },
+};
+
+function printHTML(d, photo, name, adj) {
+  const move = adj ? ` style="transform:${adjTransform(adj)}${adj.clip ? `;clip-path:${adj.clip}` : ""}"` : "";
   return `<div class="print"><div class="mp mp-${esc(d.layout)}" style="background:${esc(d.bg)};color:${esc(d.fg)}">
       ${d.title ? `<span class="mp-title">${esc(d.title)}</span>` : ""}
-      <span class="mp-photo">${photo ? `<img src="${esc(photo)}" alt="">` : PHOTO_ICON}</span>
-      ${d.noText ? "" : `<span class="mp-name">${esc(name)}</span>`}
+      <span class="mp-photo">${photo ? `<img src="${esc(photo)}" alt=""${move}>` : PHOTO_ICON}</span>
+      ${d.noText || !name ? "" : `<span class="mp-name">${esc(name)}</span>`}
     </div></div>`;
 }
 
+// T-shirts & hoodies: one print per chosen position (front, chest, sleeve…), each starting at its own box
+function printsHTML(prints, d) {
+  return prints.map((x) => {
+    const [l, t, w, h] = x.box;
+    return `<div class="garment-print${x.active ? " active" : ""}" data-place="${esc(x.key)}" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">${printHTML(d, x.photo, x.name, x.adj)}</div>`;
+  }).join("");
+}
+
 function mockupHTML(p, d, photo, name, accent) {
-  const pr = printHTML(d, photo, name || (p.sample ?? "Your Name"));
+  // "Your Name" is only a hint on an empty design; once there's a photo, show just the customer's own text
+  const pr = p.prints ? printsHTML(p.prints, d) : printHTML(d, photo, name || (photo ? "" : p.sample ?? "Your Name"));
   // Real product photo with the design placed on its printable area (box = left, top, width, height in %)
   if (p.photo) {
     const [l, t, w, h] = p.photo.box;
@@ -791,7 +860,7 @@ function mockupHTML(p, d, photo, name, accent) {
     const extra = (p.photo.cls || "").split(" ").filter(Boolean).map((c) => " obj-photo-" + esc(c)).join("");
     return `<div class="obj obj-photo obj-photo-${esc(p.shape)}${extra}" style="aspect-ratio:${esc(p.photo.ar)}">
         <img class="obj-bg" src="${esc(p.photo.src)}" alt="" loading="lazy">
-        <div class="photo-print" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">${pr}${hands}</div>
+        ${p.prints ? pr : `<div class="photo-print" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">${pr}${hands}</div>`}
       </div>`;
   }
   const inner = {
@@ -812,7 +881,7 @@ function mockupHTML(p, d, photo, name, accent) {
   }[p.shape];
   if (p.shape === "mug") return drawnMugHTML(p.mugSpec || { handle: accent && accent !== "#fff" ? accent : null, inner: accent && accent !== "#fff" ? accent : null }, pr);
   const keyCls = p.keySpec ? ` k-${esc(p.keySpec.shape)} ${p.keySpec.metal ? "k-metal" : "k-mdf"}` : "";
-  return `<div class="obj obj-${esc(p.shape)}${keyCls}${p.dark ? " on-dark" : ""}" style="--accent:${esc(accent || "#fff")};--cloth:${esc(p.color || "#fff")}">${inner}</div>`;
+  return `<div class="obj obj-${esc(p.shape)}${keyCls}${p.dark ? " on-dark" : ""}${p.back ? " obj-back" : ""}" style="--accent:${esc(accent || "#fff")};--cloth:${esc(p.color || "#fff")}">${inner}</div>`;
 }
 
 // Drawn mug: m = { body, inner, handle, rim, heart, innerHeart, patch, glass, tall, pair }
@@ -1172,14 +1241,47 @@ function setupDesignPage() {
   const colorOf = () => { const list = colorList(); return list.length ? list[state.color] || list[0] : null; };
   const colorLabel = () => p.types[state.type].colorLabel || p.colorLabel || "Colour";
   const isDark = (hex) => { const n = parseInt(hex.slice(1), 16); return ((n >> 16) * 299 + ((n >> 8) & 255) * 587 + (n & 255) * 114) / 1000 < 140; };
+  // T-shirts & hoodies: show every used print position on the side being viewed, plus the one being edited
   const shown = () => {
+    const base = baseShown();
+    if (!p.sides) return base;
+    keepSide();
+    const view = PRINT_PLACES[state.side].view;
+    const kind = base.photo ? "photo" : "drawn";
+    const prints = Object.keys(PRINT_PLACES).filter((k) => PRINT_PLACES[k].view === view && (k === state.side || sideUsed(k)))
+      .map((k) => ({ key: k, box: p.places[k][kind], ...state.sides[k], active: k === state.side }));
+    return { ...base, prints };
+  };
+  const baseShown = () => {
     const t = p.types[state.type];
     const c = colorOf();
+    // Back view is always drawn, in the chosen colour
+    if (p.sides && PRINT_PLACES[state.side].view === "back") {
+      const hex = c ? c.hex : "#FFFFFF";
+      return { ...p, photo: null, color: hex, dark: isDark(hex), back: true };
+    }
     const mugSpec = t.mug ? Object.fromEntries(Object.entries(t.mug).map(([k, v]) => [k, v === "$c" ? c && c.hex : v])) : null;
     // Clothing in a colour other than white: show a drawn garment in that colour instead of the white photo
     const swap = !t.colors && p.colors && c && c.hex.toUpperCase() !== "#FFFFFF";
     return { ...p, photo: swap ? null : t.photo || (t.mug ? null : p.photo), mugSpec, keySpec: t.key, color: swap ? c.hex : p.color, dark: swap && isDark(c.hex) };
   };
+  // T-shirts & hoodies: each print position (front, back, chest, sleeve) keeps its own photo, text and placement.
+  // state.photo / name / adj always hold the position being edited; the others wait in state.sides.
+  const newAdj = () => ({ scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, shape: "none", clip: "" });
+  const placeName = (k) => PRINT_PLACES[k].label;
+  if (p.sides) Object.assign(state, { side: "front", adj: newAdj(), sides: {} });
+  const keepSide = () => { state.sides[state.side] = { photo: state.photo, photoName: state.photoName, name: state.name, adj: { ...state.adj } }; };
+  const sideUsed = (k) => { const s = state.sides[k]; return !!s && (!!s.photo || !!s.name.trim()); };
+  const usedSides = () => { keepSide(); return Object.keys(PRINT_PLACES).filter(sideUsed); };
+  // e.g. "Front: photo riya.jpg (size 120%, moved 5% left), text "Riya""
+  function sideLine(k) {
+    const s = state.sides[k];
+    const a = s.adj;
+    const how = [`size ${a.scale}%`, a.shape !== "none" && `${PHOTO_SHAPES[a.shape].label.toLowerCase()} shape`,
+      a.sw !== 100 && `width stretched ${a.sw}%`, a.sh !== 100 && `height stretched ${a.sh}%`, a.rot && `rotated ${a.rot}°`,
+      a.x && `moved ${Math.abs(a.x)}% ${a.x < 0 ? "left" : "right"}`, a.y && `moved ${Math.abs(a.y)}% ${a.y < 0 ? "up" : "down"}`].filter(Boolean).join(", ");
+    return `${placeName(k)}: ` + [s.photo && `photo ${s.photoName} (${how})`, s.name.trim() && `text "${s.name.trim()}"`].filter(Boolean).join(", ");
+  }
   const askedStyle = Number(new URLSearchParams(location.search).get("style"));
   if (groups[askedStyle]) state.type = p.types.findIndex((t) => t.group === groups[askedStyle]);
   const askedColor = Number(new URLSearchParams(location.search).get("color"));
@@ -1278,11 +1380,93 @@ function setupDesignPage() {
     $("d-mrp").hidden = !off;
     $("d-mrp").innerHTML = off ? `<s>${rupees(type.mrp * state.qty)}</s> <b>${off}% off</b>` : "";
     $("d-qty").textContent = state.qty;
+    if (p.sides) renderSides();
+  }
+
+  // Print position buttons, the photo controls, and the photo's size, position and rotation on the preview
+  function renderSides() {
+    keepSide();
+    const where = placeName(state.side).toLowerCase();
+    $("d-sides").hidden = false;
+    $("d-sides").innerHTML = Object.keys(PRINT_PLACES).map((k) =>
+      `<button type="button" class="chip ${k === state.side ? "active" : ""}" data-side="${k}" aria-pressed="${k === state.side}">${placeName(k)}${sideUsed(k) ? " ✓" : ""}</button>`
+    ).join("");
+    $("d-photo-label").innerHTML = `2. Upload your photo <span>(${where})</span>`;
+    $("d-text-label").innerHTML = `3. Add a name or message <span>(${where}, optional)</span>`;
+    $("d-preview-note").textContent = state.photo ? "Drag the photo to move it · drag a corner to resize · drag an edge to stretch · drag ⟳ to rotate"
+      : `Upload a photo or add text for the ${where}`;
+    $("d-adjust").hidden = !state.photo;
+    $("d-shapes").innerHTML = Object.keys(PHOTO_SHAPES).map((k) =>
+      `<button type="button" class="${k === state.adj.shape ? "active" : ""}" data-shape="${k}" aria-pressed="${k === state.adj.shape}">${PHOTO_SHAPES[k].label}</button>`
+    ).join("");
+    $("d-mockup").classList.add("show-area");
+    applyAdjust();
+  }
+
+  // Puts the customer's size, move and rotation on the photo, with a frame of mouse handles around it
+  function applyAdjust() {
+    const a = state.adj;
+    const box = $("d-mockup").querySelector(".garment-print.active .print");
+    const img = box && box.querySelector(".mp-photo img");
+    $("d-mockup").classList.toggle("can-drag", !!img);
+    $("d-adj-info").textContent = `Size ${a.scale}% · Width ${a.sw}% · Height ${a.sh}% · Rotation ${a.rot}°`;
+    $("d-stretch-w").value = a.sw;
+    $("d-stretch-h").value = a.sh;
+    if (!img) return;
+    let frame = box.querySelector(".sel-frame");
+    if (!frame) {
+      box.insertAdjacentHTML("beforeend", `<div class="sel-frame" aria-hidden="true">
+          <i class="h-size tl"></i><i class="h-size tr"></i><i class="h-size bl"></i><i class="h-size br"></i>
+          <i class="h-side t"></i><i class="h-side b"></i><i class="h-side l"></i><i class="h-side r"></i><i class="h-rot">⟳</i></div>`);
+      frame = box.querySelector(".sel-frame");
+      if (!img.complete) img.addEventListener("load", applyAdjust, { once: true });
+    }
+    // The photo is fitted inside the box, so the frame follows the photo's own shape
+    const r = box.getBoundingClientRect();
+    const imgAR = img.naturalWidth && img.naturalHeight ? img.naturalWidth / img.naturalHeight : r.width / r.height;
+    const boxAR = r.width / r.height;
+    let fw = imgAR > boxAR ? 1 : imgAR / boxAR;
+    let fh = imgAR > boxAR ? boxAR / imgAR : 1;
+    // Cut the photo to the chosen shape (in % of the photo's box, so the preview cards can reuse it)
+    const shape = PHOTO_SHAPES[a.shape];
+    a.clip = "";
+    if (shape.pts && r.width && r.height) {
+      const w = (fw * r.width) / 2, h = (fh * r.height) / 2, s = Math.min(w, h);
+      const pts = shape.fit ? shape.pts(s) : shape.pts(w, h);
+      a.clip = `polygon(${pts.map(([x, y]) => `${(50 + (x / r.width) * 100).toFixed(2)}% ${(50 + (y / r.height) * 100).toFixed(2)}%`).join(", ")})`;
+      if (shape.fit) { fw = (2 * s) / r.width; fh = (2 * s) / r.height; }
+    }
+    img.style.transform = adjTransform(a);
+    img.style.clipPath = a.clip;
+    Object.assign(frame.style, {
+      left: `calc(50% + ${a.x}%)`, top: `calc(50% + ${a.y}%)`,
+      width: (fw * a.scale * a.sw) / 100 + "%", height: (fh * a.scale * a.sh) / 100 + "%",
+      transform: `translate(-50%, -50%) rotate(${a.rot}deg)`,
+    });
+  }
+  const clampMove = (n) => Math.max(-800, Math.min(800, Math.round(n)));
+
+  function showUpload() {
+    const side = p.sides ? ` for the ${placeName(state.side).toLowerCase()}` : "";
+    $("d-upload").classList.toggle("done", !!state.photo);
+    $("d-upload-title").textContent = state.photo ? state.photoName + " added ✓" : "Tap to upload photo" + side;
+    $("d-upload-sub").textContent = state.photo ? "Tap to change photo" : "JPG or PNG, high resolution recommended";
+  }
+
+  function flipTo(side) {
+    keepSide();
+    state.side = side;
+    const s = state.sides[side] || { photo: null, photoName: "", name: "", adj: newAdj() };
+    Object.assign(state, { photo: s.photo, photoName: s.photoName, name: s.name, adj: { ...s.adj } });
+    $("d-text").value = state.name;
+    showUpload();
+    renderDesigner();
   }
 
   // Returns an error message, or "" when the order is ready
   function problem() {
     const d = designs[state.design];
+    if (p.sides) return usedSides().length ? "" : "Please upload a photo or add text for at least one print position.";
     if (needsPhoto(d) && !state.photo) return "Please upload your photo first.";
     if ((p.photoOptional || d.layout === "text") && !state.name.trim()) return "Please add your " + (p.textLabel || "name").toLowerCase() + ".";
     if (p.extra && p.extra.required && !state.extra.trim()) return "Please enter " + p.extra.label.toLowerCase() + ".";
@@ -1353,18 +1537,105 @@ function setupDesignPage() {
     if (!/^image\/(jpeg|png)$/.test(file.type)) { alert("Please choose a JPG or PNG photo."); return; }
     if (file.size > 20 * 1024 * 1024) { alert("Please choose a photo smaller than 20 MB."); return; }
     const reader = new FileReader();
+    const side = state.side; // a big photo can finish loading after the customer has flipped sides
     reader.onload = () => {
+      if (p.sides && side !== state.side) {
+        state.sides[side] = { ...state.sides[side], photo: reader.result, photoName: file.name, adj: newAdj() };
+        renderDesigner();
+        return;
+      }
       state.photo = reader.result;
       state.photoName = file.name;
+      if (p.sides) state.adj = newAdj();
       if (designs.length > 1) state.design = 1; // nameplates & polos: switch to the photo/logo layout
-      $("d-upload").classList.add("done");
-      $("d-upload-title").textContent = file.name + " added ✓";
-      $("d-upload-sub").textContent = "Tap to change photo";
+      showUpload();
       $("d-alert").hidden = true;
       renderDesigner();
     };
     reader.readAsDataURL(file);
+    e.target.value = ""; // lets the same file be chosen again later
   });
+
+  if (p.sides) {
+    $("d-sides").addEventListener("click", (e) => {
+      const b = e.target.closest("[data-side]");
+      if (b && b.dataset.side !== state.side) flipTo(b.dataset.side);
+    });
+    $("d-adjust").addEventListener("click", (e) => {
+      const b = e.target.closest("button");
+      if (!b) return;
+      const a = state.adj;
+      if (b.dataset.shape) a.shape = b.dataset.shape;
+      else if (b.id === "d-center") { a.x = 0; a.y = 0; }
+      else if (b.id === "d-unstretch") { a.sw = 100; a.sh = 100; }
+      else if (b.id === "d-reset") state.adj = newAdj();
+      else if (b.id === "d-remove") {
+        Object.assign(state, { photo: null, photoName: "", adj: newAdj() });
+        showUpload();
+        renderDesigner();
+        return;
+      }
+      renderSides();
+    });
+    // Width / height sliders stretch the photo without re-drawing the panel (keeps the slider grabbed)
+    const clampStretch = (n) => Math.max(20, Math.min(400, Math.round(n)));
+    $("d-stretch-w").addEventListener("input", (e) => { state.adj.sw = clampStretch(e.target.value); applyAdjust(); });
+    $("d-stretch-h").addEventListener("input", (e) => { state.adj.sh = clampStretch(e.target.value); applyAdjust(); });
+
+    // Mouse (or finger) on the preview: drag the photo to move it, a corner to resize, an edge to stretch, ⟳ to rotate.
+    // Clicking another print on the garment selects it. The mouse wheel over the photo also resizes.
+    const mock = $("d-mockup");
+    const clampScale = (n) => Math.max(10, Math.min(400, Math.round(n)));
+    let drag = null;
+    mock.addEventListener("pointerdown", (e) => {
+      const print = e.target.closest(".garment-print");
+      if (!print) return;
+      if (!print.classList.contains("active")) { flipTo(print.dataset.place); return; }
+      if (!state.photo) return;
+      const r = print.getBoundingClientRect();
+      const a = state.adj;
+      // centre of the photo on screen
+      const cx = r.left + r.width / 2 + (a.x / 100) * r.width;
+      const cy = r.top + r.height / 2 + (a.y / 100) * r.height;
+      const side = e.target.closest(".h-side");
+      const mode = e.target.closest(".h-rot") ? "rotate" : e.target.closest(".h-size") ? "size" : side ? "stretch" : "move";
+      // Stretching works along the photo's own (rotated) width or height
+      const t = (a.rot * Math.PI) / 180;
+      const axis = side && (side.classList.contains("l") || side.classList.contains("r")) ? [Math.cos(t), Math.sin(t), "sw"] : [-Math.sin(t), Math.cos(t), "sh"];
+      drag = { id: e.pointerId, mode, sx: e.clientX, sy: e.clientY, w: r.width, h: r.height, cx, cy, start: { ...a }, axis,
+        dist: Math.hypot(e.clientX - cx, e.clientY - cy) || 1, angle: Math.atan2(e.clientY - cy, e.clientX - cx) };
+      drag.reach = Math.abs((e.clientX - cx) * axis[0] + (e.clientY - cy) * axis[1]) || 1;
+      mock.setPointerCapture(e.pointerId);
+      mock.classList.add("dragging");
+      e.preventDefault();
+    });
+    mock.addEventListener("pointermove", (e) => {
+      if (!drag || e.pointerId !== drag.id) return;
+      const a = state.adj;
+      if (drag.mode === "move") {
+        a.x = clampMove(drag.start.x + ((e.clientX - drag.sx) / drag.w) * 100);
+        a.y = clampMove(drag.start.y + ((e.clientY - drag.sy) / drag.h) * 100);
+      } else if (drag.mode === "size") {
+        a.scale = clampScale(drag.start.scale * (Math.hypot(e.clientX - drag.cx, e.clientY - drag.cy) / drag.dist));
+      } else if (drag.mode === "stretch") {
+        const [ux, uy, k] = drag.axis;
+        a[k] = clampStretch(drag.start[k] * (Math.abs((e.clientX - drag.cx) * ux + (e.clientY - drag.cy) * uy) / drag.reach));
+      } else {
+        const turn = ((Math.atan2(e.clientY - drag.cy, e.clientX - drag.cx) - drag.angle) * 180) / Math.PI;
+        a.rot = ((Math.round(drag.start.rot + turn) + 540) % 360) - 180;
+      }
+      applyAdjust();
+    });
+    const endDrag = () => { drag = null; mock.classList.remove("dragging"); };
+    mock.addEventListener("pointerup", endDrag);
+    mock.addEventListener("pointercancel", endDrag);
+    mock.addEventListener("wheel", (e) => {
+      if (!state.photo || !e.target.closest(".garment-print.active")) return;
+      e.preventDefault();
+      state.adj.scale = clampScale(state.adj.scale - Math.sign(e.deltaY) * 5);
+      applyAdjust();
+    }, { passive: false });
+  }
 
   $("d-text").addEventListener("input", (e) => { state.name = e.target.value; renderDesigner(); });
   $("d-extra").addEventListener("input", (e) => { state.extra = e.target.value; });
@@ -1383,9 +1654,9 @@ function setupDesignPage() {
       colour: colorOf() ? colorOf().name : "",
       price: type.price,
       qty: state.qty,
-      caption: state.name,
-      details: state.extra,
-      photoName: state.photoName,
+      caption: p.sides ? "" : state.name,
+      details: p.sides ? usedSides().map(sideLine).join(" | ") : state.extra,
+      photoName: p.sides ? usedSides().map((k) => state.sides[k].photoName).filter(Boolean).join(", ") : state.photoName,
     });
     saveCart(cart);
     if (!inline) dialog.close();
@@ -1400,10 +1671,17 @@ function setupDesignPage() {
       "Hi MG Print, I want to order:",
       `${p.name} – ${type.label}` + (colorOf() ? ` (${colorLabel()}: ${colorOf().name})` : ""),
       `Quantity: ${state.qty}`,
-      `Text: ${state.name || "(none)"}`,
     ];
-    if (p.extra) lines.push(`${p.extra.label}: ${state.extra || "(none)"}`);
-    if (state.photo) lines.push("I will send my photo here.");
+    if (p.sides) {
+      const used = usedSides();
+      lines.push(`Print: ${used.map(placeName).join(" & ")}`, ...used.map(sideLine));
+      const photos = used.filter((k) => state.sides[k].photo).length;
+      if (photos) lines.push(`I will send my ${photos > 1 ? "photos" : "photo"} here.`);
+    } else {
+      lines.push(`Text: ${state.name || "(none)"}`);
+      if (p.extra) lines.push(`${p.extra.label}: ${state.extra || "(none)"}`);
+      if (state.photo) lines.push("I will send my photo here.");
+    }
     window.open("https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
   });
 

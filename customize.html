@@ -99,8 +99,24 @@
     <button type="button" class="designer-close" id="designer-close" aria-label="Close designer">×</button>
     <div class="designer-inner">
       <div class="designer-preview">
+        <!-- T-shirts & hoodies only: choose the print position (front, back, chest, sleeves) -->
+        <div class="chips side-tabs" id="d-sides" role="group" aria-label="Print position" hidden></div>
         <div class="obj-stage" id="d-mockup"></div>
         <div class="preview-note" id="d-preview-note">Live preview · your photo stays on your device</div>
+        <!-- T-shirts & hoodies only: the photo is adjusted with the mouse on the preview; these are the extras -->
+        <div class="adjust" id="d-adjust" hidden>
+          <span class="adjust-info" id="d-adj-info" aria-live="polite"></span>
+          <span class="option-label">Photo shape</span>
+          <div class="adjust-btns adjust-shapes" id="d-shapes" role="group" aria-label="Photo shape"></div>
+          <label class="adjust-range">Stretch width <input type="range" id="d-stretch-w" min="20" max="400" value="100"></label>
+          <label class="adjust-range">Stretch height <input type="range" id="d-stretch-h" min="20" max="400" value="100"></label>
+          <div class="adjust-btns">
+            <button type="button" id="d-center">Centre</button>
+            <button type="button" id="d-unstretch">Undo stretch</button>
+            <button type="button" id="d-reset">Reset</button>
+            <button type="button" id="d-remove">Remove photo</button>
+          </div>
+        </div>
       </div>
 
       <div class="designer-form">

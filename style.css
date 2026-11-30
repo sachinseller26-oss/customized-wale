@@ -449,6 +449,44 @@ h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: -0.5px; 
 .hood { left: 32%; right: 32%; top: 1%; height: 18%; border-radius: 50% 50% 45% 45%; background: var(--cloth, #fff); filter: brightness(.82); }
 .pocket { left: 31%; right: 31%; top: 70%; height: 17%; border-radius: 3cqw 3cqw 1cqw 1cqw; background: rgba(0,0,0,.14); }
 .obj-hoodie .print { left: 35%; right: 35%; top: 27%; height: 32%; border-radius: 1cqw; }
+/* Back view: higher neckline, hood lying on the back, no pocket, bigger print area */
+.obj-tshirt.obj-back .cloth { clip-path: polygon(35% 4%, 42% 6%, 50% 6.5%, 58% 6%, 65% 4%, 88% 14%, 100% 34%, 86% 42%, 80% 35%, 80% 96%, 20% 96%, 20% 35%, 14% 42%, 0% 34%, 12% 14%); }
+.obj-hoodie.obj-back .cloth { clip-path: polygon(35% 9%, 50% 10%, 65% 9%, 86% 15%, 98% 72%, 88% 76%, 79% 38%, 79% 96%, 21% 96%, 21% 38%, 12% 76%, 2% 72%, 14% 15%); }
+.obj-hoodie.obj-back .hood { z-index: 1; left: 29%; right: 29%; top: 3%; height: 22%; border-radius: 40% 40% 50% 50% / 25% 25% 75% 75%; filter: brightness(.9); }
+.obj-back .pocket { display: none; }
+.obj-back::after { content: "BACK"; position: absolute; top: 0; left: 0; font-size: 3.2cqw; font-weight: 700; letter-spacing: .15em; color: var(--muted); }
+
+/* Free layout (T-shirts & hoodies): no box behind the photo; it can be resized, moved and rotated */
+.mp-free { padding: 0; justify-content: flex-end; }
+.mp-free .mp-photo { position: absolute; inset: 0; background: transparent; }
+.mp-free .mp-photo img { object-fit: contain; }
+.mp-free .mp-name { position: relative; margin-bottom: 4cqmin; font-size: 11cqmin; }
+
+/* One print per position (front, chest, sleeve…). The box only marks where it starts: the photo isn't cut off at its edge */
+.garment-print { position: absolute; z-index: 2; }
+.obj-photo .garment-print { mix-blend-mode: multiply; }
+.obj .garment-print .print { inset: 0; width: auto; height: auto; overflow: visible; border-radius: 0; }
+.garment-print .mp-free .mp-photo { overflow: visible; }
+.garment-print:not(.active) .mp-photo svg { display: none; }
+.show-area .garment-print.active .print { outline: 1.5px dashed rgba(0,0,0,.3); }
+.show-area .on-dark .garment-print.active .print { outline-color: rgba(255,255,255,.5); }
+.show-area .garment-print:not(.active) { cursor: pointer; }
+.can-drag .garment-print.active .print { cursor: move; touch-action: none; }
+
+/* Selection frame with mouse handles: corners resize, ⟳ rotates */
+.sel-frame { position: absolute; z-index: 3; border: 1.5px solid var(--cyan); pointer-events: none; }
+.sel-frame i { position: absolute; display: block; pointer-events: auto; touch-action: none; }
+.h-size { width: 12px; height: 12px; transform: translate(-50%, -50%); background: #fff; border: 2px solid var(--cyan); border-radius: 3px; }
+.h-size.tl { left: 0; top: 0; cursor: nwse-resize; } .h-size.br { left: 100%; top: 100%; cursor: nwse-resize; }
+.h-size.tr { left: 100%; top: 0; cursor: nesw-resize; } .h-size.bl { left: 0; top: 100%; cursor: nesw-resize; }
+.h-side { background: #fff; border: 2px solid var(--cyan); border-radius: 4px; transform: translate(-50%, -50%); }
+.h-side.t, .h-side.b { left: 50%; width: 18px; height: 9px; cursor: ns-resize; }
+.h-side.t { top: 0; } .h-side.b { top: 100%; }
+.h-side.l, .h-side.r { top: 50%; width: 9px; height: 18px; cursor: ew-resize; }
+.h-side.l { left: 0; } .h-side.r { left: 100%; }
+.h-rot { left: 50%; top: -34px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; background: var(--cyan); color: #fff; font-size: 15px; font-style: normal; line-height: 24px; text-align: center; cursor: grab; }
+.h-rot::after { content: ""; position: absolute; left: 11px; top: 24px; width: 1.5px; height: 10px; background: var(--cyan); }
+.dragging, .dragging * { cursor: grabbing !important; }
 
 /* Mouse pad */
 .obj-mousepad { aspect-ratio: 3 / 2; }
@@ -574,6 +612,19 @@ h1, h2 { font-family: var(--display); font-weight: 700; letter-spacing: -0.5px; 
 .designer-inner { display: flex; flex-wrap: wrap; gap: 32px; padding: 32px; }
 .designer-preview { flex: 1 1 380px; min-width: 0; display: flex; flex-direction: column; gap: 12px; }
 .designer-preview .obj-stage { border-radius: 24px; padding: 12% 10%; }
+.side-tabs { justify-content: center; }
+.side-tabs { gap: 8px; }
+.side-tabs .chip { min-height: 40px; padding: 0 14px; font-size: 13px; }
+.adjust { background: var(--cream); border-radius: 16px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; }
+.adjust-info { font-size: 13px; font-weight: 600; color: var(--muted); }
+.adjust-btns { display: flex; flex-wrap: wrap; gap: 8px; }
+.adjust-btns button { min-height: 40px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--line-strong); background: var(--white); color: var(--ink); font-size: 14px; font-weight: 600; }
+.adjust-btns button:hover { border-color: var(--ink); }
+.adjust-shapes button.active { background: var(--ink); color: var(--cream); border-color: var(--ink); }
+.adjust-range { display: flex; align-items: center; gap: 12px; font-size: 14px; font-weight: 600; }
+.adjust-range input { flex: 1; min-width: 0; accent-color: var(--ink); }
+#d-remove { color: #7A2410; }
+.side-tabs[hidden], .adjust[hidden] { display: none; }
 .designer-form { flex: 1 1 340px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
 .designer-form h2 { font-size: 34px; line-height: 1.05; margin: 12px 0 8px; }
 /* Toast */
