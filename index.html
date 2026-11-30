@@ -14,7 +14,7 @@
   <meta property="og:image" content="https://sachinseller26-oss.github.io/customized-wale/image/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
 </head>
 <body>
@@ -64,69 +64,50 @@
   </header>
 
   <main>
-    <!-- TITLE + QUICK LINKS -->
-    <section class="container page-top">
-      <h1>Personalised Gifts <span>· Your Ideas, Our Print</span></h1>
-      <nav class="quick-links" aria-label="Quick links">
-        <a href="#bestsellers"><i aria-hidden="true">★</i>Bestsellers</a>
-        <a href="#categories"><i aria-hidden="true">🎁</i>All Gifts</a>
-        <a href="#occasions"><i aria-hidden="true">🎉</i>Occasions</a>
-        <a href="#bulk"><i aria-hidden="true">🏢</i>Bulk Orders</a>
-      </nav>
+    <!-- HERO – EDIT: change the headline, text and the four product photos on the right -->
+    <section class="hero">
+      <div class="container hero-inner">
+        <div class="hero-text">
+          <span class="eyebrow"><span class="ink-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Personalised printing · Pune</span>
+          <h1>Your photos, printed into gifts they'll <em>keep forever.</em></h1>
+          <p>Mugs, frames, cushions, lamps, T-shirts and more. Upload a photo, edit it, see it live in 3D — we print it with care and deliver across India.</p>
+          <div class="hero-ctas">
+            <a class="btn btn-yellow btn-lg" href="#categories">Start personalising →</a>
+            <a class="btn btn-ghost btn-lg wa-link" data-msg="Hi MG Print, I want to make a personalised gift." href="#">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>
+              Chat on WhatsApp
+            </a>
+          </div>
+          <ul class="hero-points">
+            <li>Live preview &amp; 3D view</li>
+            <li>Easy photo editor</li>
+            <li>Bulk &amp; corporate orders</li>
+          </ul>
+        </div>
+        <div class="hero-art">
+          <a class="hero-tile" href="customize.html?item=magicmugs"><img src="image/mug.jpg" alt="Personalised photo mug"><span>Magic mugs</span></a>
+          <a class="hero-tile" href="customize.html?item=cushions&amp;style=2"><img src="image/led-pillow-heart.jpg" alt="Heart-shaped LED photo pillow"><span>LED pillows</span></a>
+          <a class="hero-tile" href="customize.html?item=tshirts"><img src="image/shivba.jpg" alt="Black T-shirt printed with a Swarajya design"><span>Custom T-shirts</span></a>
+          <a class="hero-tile" href="customize.html?item=lamps"><img src="image/rotatinglamp.jpg" alt="Personalised rotating photo lamp"><span>Photo lamps</span></a>
+        </div>
+      </div>
     </section>
 
-    <!-- HERO SLIDER – EDIT: change text, links and images of each slide -->
-    <section class="container">
-      <div class="hero-slider">
-        <div class="slides" id="slides">
-          <a class="slide slide-dark" href="customize.html?item=tshirts">
-            <div class="slide-text">
-              <span class="pill">New · Custom T-Shirts</span>
-              <h2>Wear your <span>story</span></h2>
-              <p>T-shirts, polos and hoodies printed with your photo, name or design.</p>
-              <span class="btn btn-yellow">Design yours</span>
-            </div>
-            <div class="slide-img"><img src="image/shivba.jpg" alt="Black T-shirt printed with a Swarajya design"></div>
-          </a>
-          <a class="slide" href="customize.html?item=magicmugs" style="background: var(--t1)">
-            <div class="slide-text">
-              <span class="pill">Bestseller</span>
-              <h2>Magic photo mugs</h2>
-              <p>Pour a hot drink and watch your photo appear. A gift that surprises every morning.</p>
-              <span class="btn btn-primary">Personalise now</span>
-            </div>
-            <div class="slide-img"><img src="image/mug.jpg" alt="Personalised photo mug"></div>
-          </a>
-          <a class="slide" href="customize.html?item=cushions&amp;style=2" style="background: var(--t3)">
-            <div class="slide-text">
-              <span class="pill">For your special one</span>
-              <h2>Glowing LED photo pillows</h2>
-              <p>Heart or square, lit up with your favourite memory.</p>
-              <span class="btn btn-primary">Shop pillows</span>
-            </div>
-            <div class="slide-img"><img src="image/led-pillow-heart.jpg" alt="Heart-shaped LED photo pillow"></div>
-          </a>
-          <a class="slide" href="customize.html?item=lamps" style="background: var(--t2)">
-            <div class="slide-text">
-              <span class="pill">Desk decor</span>
-              <h2>Rotating photo lamps</h2>
-              <p>Many photos, one warm glow. Perfect for birthdays and anniversaries.</p>
-              <span class="btn btn-primary">Personalise now</span>
-            </div>
-            <div class="slide-img"><img src="image/rotatinglamp.jpg" alt="Personalised rotating photo lamp"></div>
-          </a>
-        </div>
-        <button type="button" class="slider-btn prev" id="slide-prev" aria-label="Previous banner">‹</button>
-        <button type="button" class="slider-btn next" id="slide-next" aria-label="Next banner">›</button>
+    <!-- TRUST STRIP (sits over the bottom edge of the hero) -->
+    <section class="container trust-lift">
+      <div class="trust">
+        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span><div><strong>Delivery across India</strong><small>Ask us for your delivery date</small></div></div>
+        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><div><strong>Preview before you pay</strong><small>See your design live, even in 3D</small></div></div>
+        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><strong>Safe &amp; easy payment</strong><small>UPI, cards, COD</small></div></div>
+        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg></span><div><strong>Help on WhatsApp</strong><small>9370467551</small></div></div>
       </div>
-      <div class="dots" id="slide-dots"></div>
     </section>
 
     <!-- CATEGORIES (filled by script.js – edit the CATEGORIES list there) -->
     <section class="container section" id="categories">
       <div class="panel">
         <div class="section-head">
-          <div><h2>Personalised Gifts</h2><p>Pick a product, add your photo and name</p></div>
+          <div><span class="eyebrow">Shop by product</span><h2>Pick a gift. Add your photo.</h2><p>15+ products, each with a live preview and easy photo editor</p></div>
           <a href="#bestsellers">View all</a>
         </div>
         <div class="cat-grid" id="cat-grid"></div>
@@ -136,7 +117,7 @@
     <!-- OCCASIONS – EDIT: swap in your own occasion photos -->
     <section class="container section" id="occasions">
       <div class="panel">
-        <div class="section-head"><div><h2>For Every Occasion</h2><p>Gifts that say it better</p></div></div>
+        <div class="section-head"><div><span class="eyebrow">Gifts by occasion</span><h2>For every moment that matters</h2><p>Birthdays, anniversaries, love and return gifts</p></div></div>
         <div class="occasion-grid">
           <a class="occasion" href="customize.html?item=magicmugs"><img src="image/mug.jpg" alt="" loading="lazy"><span>Birthday<small>Mugs, lamps &amp; more</small></span></a>
           <a class="occasion" href="customize.html?item=frames"><img src="image/acrylic photo frame.jpg" alt="" loading="lazy"><span>Anniversary<small>Frames for your best moments</small></span></a>
@@ -150,7 +131,7 @@
     <section class="container section" id="bestsellers">
       <div class="panel">
         <div class="section-head">
-          <div><h2>Bestsellers</h2><p>Most-loved personalised gifts</p></div>
+          <div><span class="eyebrow">Bestsellers</span><h2>Most-loved personalised gifts</h2><p>Our customers’ favourites, ready for your photo</p></div>
         </div>
         <div class="product-grid" id="product-grid"></div>
       </div>
@@ -175,7 +156,7 @@
         <div>
           <small>For businesses, schools &amp; events</small>
           <h2>Need bulk or corporate orders?</h2>
-          <p>Polo T-shirts, hoodies,and return gifts — special pricing on bulk quantities.</p>
+          <p>Polo T-shirts, hoodies and return gifts — special pricing on bulk quantities.</p>
         </div>
         <a class="btn btn-dark wa-link" data-msg="Hi MG Print, I have a query about a bulk order." href="#">
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>
@@ -226,6 +207,7 @@
     <!-- ABOUT + FAQs – EDIT: fill in the [brackets] -->
     <section class="container section">
       <div class="panel about-text" id="about">
+        <div class="about-col">
         <h2>Personalised Gifts &amp; Printing by MG Print</h2>
         <p>A gift with your own photo, name or message means more than anything off the shelf. At MG Print we turn your memories into photo frames, mugs, cushions, lamps, wall clocks, keychains, T-shirts and more — printed with care at our shop in Pune and delivered across India.</p>
         <h3>Why choose MG Print?</h3>
@@ -236,6 +218,8 @@
           <li><strong>Help on WhatsApp</strong> — chat with us any time about your design or order.</li>
         </ul>
 
+        </div>
+        <div class="faq-col">
         <h3 id="faqs">Frequently asked questions</h3>
         <details class="faq">
           <summary>How do I order a personalised gift?</summary>
@@ -257,18 +241,10 @@
           <summary>Which payment methods do you accept?</summary>
           <p>UPI, cards, netbanking and cash on delivery.</p>
         </details>
+        </div>
       </div>
     </section>
 
-    <!-- TRUST STRIP -->
-    <section class="container section">
-      <div class="trust">
-        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/></svg></span><div><strong>Delivery across India</strong><small>Ask us for your delivery date</small></div></div>
-        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg></span><div><strong>100% safe &amp; secure payments</strong><small>UPI, cards, COD</small></div></div>
-        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg></span><div><strong>Help on WhatsApp</strong><small>9370467551</small></div></div>
-        <div class="trust-item"><span class="trust-icon"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg></span><div><strong>Preview before you pay</strong><small>See your design first</small></div></div>
-      </div>
-    </section>
   </main>
 
   <footer class="site-footer">

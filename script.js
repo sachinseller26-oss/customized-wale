@@ -948,7 +948,7 @@ function productCard(p, i) {
         <h3>${esc(p.name)}</h3>
         ${p.note ? `<p>${esc(p.note)}</p>` : ""}
         <div class="card-foot">
-          <span class="price">${fromRupees(p.price)}</span>
+          <span class="price${p.price > 0 ? "" : " ask"}">${fromRupees(p.price)}</span>
           <span class="btn-small">Personalise</span>
         </div>
       </div>
@@ -1382,7 +1382,7 @@ function setupDesignPage() {
           <h3>${esc(d.name)}</h3>
           <p>${esc(d.tag)}</p>
           <div class="card-foot">
-            <span class="price">${fromRupees(fromPrice)}</span>
+            <span class="price${fromPrice > 0 ? "" : " ask"}">${fromRupees(fromPrice)}</span>
             <button type="button" class="btn-small" data-design="${i}">Start design</button>
           </div>
         </div>
@@ -1893,6 +1893,23 @@ function setupDesignPage() {
   renderGallery();
 }
 
+/* ---- Sections gently fade in as they scroll into view (skipped for people who prefer less motion) ---- */
+function setupReveal() {
+  if (!("IntersectionObserver" in window) || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const seen = new IntersectionObserver((entries) => entries.forEach((en) => {
+    if (!en.isIntersecting) return;
+    en.target.classList.add("shown");
+    seen.unobserve(en.target);
+  }), { rootMargin: "0px 0px -8% 0px" });
+  // Only sections still below the screen fade in; anything already visible is shown straight away
+  document.querySelectorAll("main .section").forEach((el) => {
+    if (el.getBoundingClientRect().top < window.innerHeight) return;
+    el.classList.add("reveal");
+    seen.observe(el);
+  });
+  window.addEventListener("beforeprint", () => document.querySelectorAll(".reveal").forEach((el) => el.classList.add("shown")));
+}
+
 /* ---- Search (homepage): opens the product page that best matches the words typed ---- */
 function setupSearch() {
   const form = $("search");
@@ -2145,6 +2162,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupDesignPage();
   setupCartPage();
   setupSearch();
+  setupReveal();
   setupWhatsApp();
   updateCartCount();
   renderHome();
