@@ -124,6 +124,44 @@ const PHONE_BRANDS = [
   { key: "infinix", name: "Infinix", models: ["GT 20 Pro", "Zero 40", "Note 40 Pro", "Hot 50", "Smart 8"] },
 ];
 
+// Camera layouts on the back of mobile cases (used by the preview and the 3D view).
+// All sizes are fractions of the case width, from its top-left corner:
+// box = [left, top, width, height, "rect" | "round" | "pill"] (or null for separate lenses), lenses = [[x, y]…], flash = [x, y]
+const CASE_CAMS = {
+  square: { box: [0.07, 0.07, 0.44, 0.44, "rect"], lenses: [[0.19, 0.19], [0.19, 0.39], [0.39, 0.29]], flash: [0.39, 0.13] },
+  square2: { box: [0.07, 0.07, 0.44, 0.44, "rect"], lenses: [[0.19, 0.19], [0.39, 0.39]], flash: [0.39, 0.15] },
+  bar: { box: [0, 0.26, 1, 0.19, "rect"], lenses: [[0.2, 0.355], [0.42, 0.355]], flash: [0.8, 0.355] },
+  vertical: { box: null, lenses: [[0.17, 0.17], [0.17, 0.37], [0.17, 0.57]], flash: [0.34, 0.17] },
+  pill: { box: [0.07, 0.07, 0.22, 0.56, "pill"], lenses: [[0.18, 0.2], [0.18, 0.43]], flash: [0.36, 0.18] },
+  round: { box: [0.24, 0.06, 0.52, 0.52, "round"], lenses: [[0.39, 0.21], [0.61, 0.21], [0.5, 0.42]], flash: [0.66, 0.4] },
+};
+// Which camera layout a phone has. Edit here if a model looks wrong.
+function camFor(brand, model) {
+  const m = model.toLowerCase();
+  if (brand === "apple") return m.includes("air") ? "bar" : m.includes("pro") ? "square" : "square2";
+  if (brand === "google") return "bar";
+  if (brand === "samsung") return "vertical";
+  if (brand === "nothing") return "pill";
+  if (brand === "oneplus") return m.includes("nord") ? "pill" : "round";
+  if (["vivo", "iqoo", "realme", "oppo", "xiaomi"].includes(brand)) return "round";
+  return "square";
+}
+// The camera drawn on the case preview (an SVG laid over the print, sized by the case width)
+function caseCamSVG(cam) {
+  const c = CASE_CAMS[cam] || CASE_CAMS.square;
+  const u = (n) => +(n * 100).toFixed(1);
+  let box = "";
+  if (c.box) {
+    const [x, y, w, h, shape] = c.box;
+    const r = shape === "rect" ? Math.min(w, h) * 0.24 : Math.min(w, h) / 2;
+    box = shape === "round"
+      ? `<circle cx="${u(x + w / 2)}" cy="${u(y + h / 2)}" r="${u(w / 2)}" class="cam-box"/>`
+      : `<rect x="${u(x)}" y="${u(y)}" width="${u(w)}" height="${u(h)}" rx="${u(r)}" class="cam-box"/>`;
+  }
+  const lenses = c.lenses.map(([x, y]) => `<circle cx="${u(x)}" cy="${u(y)}" r="7.5" class="cam-lens"/><circle cx="${u(x)}" cy="${u(y)}" r="3" class="cam-glass"/>`).join("");
+  return `<svg class="case-cam" viewBox="0 0 100 100" aria-hidden="true">${box}${lenses}<circle cx="${u(c.flash[0])}" cy="${u(c.flash[1])}" r="2.6" class="cam-flash"/></svg>`;
+}
+
 // Mug colour choices (name + colour code)
 const MUG_COLORS_PATCH = [
   { name: "Black", hex: "#1F1F1F" }, { name: "Sky Blue", hex: "#7EC8E3" }, { name: "Yellow", hex: "#F5C518" },
@@ -896,7 +934,7 @@ function mockupHTML(p, d, photo, name, accent) {
     frame: `<div class="frame-board">${pr}</div>`,
     clock: `<div class="clock-face">${pr}<i class="clock-ticks"></i><i class="clock-hand h"></i><i class="clock-hand m"></i><i class="clock-pin"></i></div>`,
     album: `<div class="album-book"><i class="album-pages"></i>${pr}<i class="album-spine"></i></div>`,
-    case: `<div class="case-body">${pr}<i class="case-cam"></i></div>`,
+    case: `<div class="case-body">${pr}${caseCamSVG(p.cam)}</div>`,
     keychain: `<i class="key-ring"></i><i class="key-link"></i><div class="key-tag"><div class="key-face">${pr}</div><i class="key-hole"></i></div>`,
     coaster: `<i class="coaster-back"></i><div class="coaster-top">${pr}</div>`,
     cushion: `<div class="cushion-body">${pr}</div>`,
@@ -1203,9 +1241,19 @@ function renderPhonePicker(p, key) {
   const base = pageLink(key);
   const brand = p.phones.find((b) => b.key === params.get("brand"));
   const model = brand && brand.models.includes(params.get("model")) ? params.get("model") : null;
-  const step = !brand ? 1 : !model ? 2 : 3;
+  // A phone the customer typed in themselves (not in our list)
+  const custom = (params.get("custom") || "").replace(/\s+/g, " ").trim().slice(0, 40);
+  const step = custom ? 3 : !brand ? 1 : !model ? 2 : 3;
   const box = $("phone-picker");
-  const request = (msg) => `<p class="small-note picker-request">Can't find your phone? <a class="wa-link" data-msg="${esc(msg)}" href="#">Request your model on WhatsApp</a></p>`;
+  const request = (msg, start = "") => `<form class="custom-model" action="customize.html" method="get">
+      <input type="hidden" name="item" value="${esc(key)}">
+      <label for="custom-model">Phone not in the list? Type your model</label>
+      <div class="pin-row">
+        <input id="custom-model" name="custom" type="text" maxlength="40" required value="${esc(start)}" placeholder="e.g. Samsung Galaxy M14">
+        <button type="submit">Continue</button>
+      </div>
+      <p class="small-note">We'll check we can make it before printing. Or <a class="wa-link" data-msg="${esc(msg)}" href="#">ask us on WhatsApp</a>.</p>
+    </form>`;
 
   $("design-steps").innerHTML = ["Choose brand", "Choose model", "Upload photo & buy"].map((s, i) =>
     `<li class="${i + 1 === step ? "current" : ""}"><b>${i + 1}</b> ${s}</li>`).join("");
@@ -1231,7 +1279,7 @@ function renderPhonePicker(p, key) {
       <div class="model-grid" id="model-grid">${brand.models.map((m) =>
         `<a class="model-tile" href="${base}&brand=${encodeURIComponent(brand.key)}&model=${encodeURIComponent(m)}">${esc(m)}</a>`).join("")}</div>
       <p class="small-note" id="model-none" hidden>No model matches your search.</p>
-      ${request(`Hi MG Print, I want a mobile case for my ${brand.name} phone. My model is: `)}`;
+      ${request(`Hi MG Print, I want a mobile case for my ${brand.name} phone. My model is: `, brand.name + " ")}`;
     $("model-search").addEventListener("input", (e) => {
       const q = e.target.value.trim().toLowerCase();
       let shown = 0;
@@ -1245,12 +1293,13 @@ function renderPhonePicker(p, key) {
     return null;
   }
 
-  const phone = `${brand.name} ${model}`;
+  const phone = custom || `${brand.name} ${model}`;
+  p.cam = custom ? "square" : camFor(brand.key, model);
   box.innerHTML = `<div class="phone-bar">
       <span class="phone-bar-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
-      <div><small>Designing a case for</small><b>${esc(phone)}</b></div>
-      <a href="${base}&brand=${encodeURIComponent(brand.key)}">Change model</a>
-      <a href="${base}">Change brand</a>
+      <div><small>Designing a case for</small><b>${esc(phone)}</b>${custom ? `<small>Model typed by you · we'll confirm it fits before printing</small>` : ""}</div>
+      ${custom ? "" : `<a href="${base}&brand=${encodeURIComponent(brand.key)}">Change model</a>`}
+      <a href="${base}">${custom ? "Choose from the list" : "Change brand"}</a>
     </div>`;
   return phone;
 }
@@ -1554,7 +1603,7 @@ function setupDesignPage() {
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 4;
       const c = colorOf();
-      viewer.show(build3D(THREE, p.shape, r.width / (r.height || 1), tex, c && c.hex));
+      viewer.show(build3D(THREE, p.shape, r.width / (r.height || 1), tex, c && c.hex, p.cam));
     });
   }
   $("d-view").addEventListener("click", async (e) => {
@@ -2057,7 +2106,7 @@ function drawPrintCanvas(print, adj) {
 }
 
 // A simple 3D model of the product with the print on it. kind = the product's shape, aspect = print width / height.
-function build3D(THREE, kind, aspect, tex, color) {
+function build3D(THREE, kind, aspect, tex, color, cam) {
   const g = new THREE.Group();
   const mat = (c, extra) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, ...extra });
   const white = mat(0xffffff);
@@ -2098,6 +2147,27 @@ function build3D(THREE, kind, aspect, tex, color) {
     const depth = { frame: 0.12, mousepad: 0.05, coaster: 0.1, nameplate: 0.1, case: 0.14, album: 0.35, cushion: 0.6, keychain: 0.08 }[kind] || 0.1;
     const side = mat({ album: 0xf2ede4, frame: 0xe8f1f4, case: 0x2a2a2a }[kind] || 0xffffff);
     add(new THREE.BoxGeometry(w, h, depth), [side, side, side, side, printMat, white]);
+    if (kind === "case") {
+      // Camera bump on the printed back, from the same layout as the 2D preview
+      const c = CASE_CAMS[cam] || CASE_CAMS.square;
+      const at = (x, y) => [-w / 2 + x * w, h / 2 - y * w]; // fractions of the case width, from the top-left
+      const dark = mat(0x141416, { roughness: 0.25 });
+      const z = depth / 2;
+      if (c.box) {
+        const [bx, by, bw, bh, shape] = c.box;
+        const [cx, cy] = at(bx + bw / 2, by + bh / 2);
+        if (shape === "round") add(new THREE.CylinderGeometry((bw * w) / 2, (bw * w) / 2, 0.06, 48), dark, cx, cy, z + 0.03).rotation.x = Math.PI / 2;
+        else add(new THREE.BoxGeometry(bw * w, bh * w, 0.06), dark, cx, cy, z + 0.03);
+      }
+      const lensZ = z + (c.box ? 0.06 : 0) + 0.03;
+      c.lenses.forEach(([x, y]) => {
+        const [lx, ly] = at(x, y);
+        add(new THREE.CylinderGeometry(0.075 * w, 0.075 * w, 0.06, 32), mat(0x0b0b0c, { roughness: 0.15, metalness: 0.4 }), lx, ly, lensZ).rotation.x = Math.PI / 2;
+        add(new THREE.CircleGeometry(0.035 * w, 24), mat(0x1e2b3c, { roughness: 0.05, metalness: 0.6 }), lx, ly, lensZ + 0.031);
+      });
+      const [fx, fy] = at(...c.flash);
+      add(new THREE.CircleGeometry(0.026 * w, 20), mat(0xf6e7b0, { emissive: 0x332a10 }), fx, fy, z + (c.box ? 0.061 : 0.001));
+    }
   }
   return g;
 }
