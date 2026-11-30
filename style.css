@@ -604,6 +604,11 @@ h3 { letter-spacing: -0.01em; }
 /* Real product photo with the design laid on top (multiply keeps the photo's folds, shading and texture) */
 .obj-photo { overflow: hidden; }
 .obj-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+/* Collage products: the customer's photo in each heart window of the real product photo */
+.collage-slot { position: absolute; aspect-ratio: 1; overflow: hidden; }
+.collage-slot span { position: absolute; inset: 0; display: block; }
+.collage-slot img { width: 100%; height: 100%; object-fit: cover; }
+.can-pan .collage-slot img { cursor: grab; touch-action: none; }
 .photo-print { position: absolute; mix-blend-mode: multiply; }
 .photo-print .print { inset: 0; }
 .obj-photo-mug .print { border-radius: 1cqw; }

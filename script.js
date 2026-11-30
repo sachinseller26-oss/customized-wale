@@ -96,6 +96,13 @@ const HOODIE_COLORS = [
   { name: "Navy Blue", hex: "#1B2A4A" }, { name: "Maroon", hex: "#6D1B2B" },
 ];
 
+// Heart collage wall clock (your own photo). Each slot is one heart window: [centre left %, centre top %, size %, rotation°]
+const HEART_CLOCK = {
+  src: "image/wallclock.jpg", ar: "1 / 1",
+  slots: [[49.3, 23.8, 25, 0], [69.8, 29.6, 25, 45], [76.4, 50.5, 25, 90], [69.9, 71.3, 25, 135],
+    [49.3, 77.2, 25, 180], [29, 71.3, 25, 225], [22.2, 50.5, 25, 270], [26.8, 29.8, 25, 315]],
+};
+
 // LED pillow photos (your own). box = where the customer's design goes, in % (left, top, width, height)
 const LED_SQUARE = { src: "image/led-pillow-square.jpg", ar: "1 / 1", box: [21.5, 23.3, 54.3, 55.8], cls: "led" };
 const LED_HEART = { src: "image/led-pillow-heart.jpg", ar: "1 / 1", box: [21.8, 27.6, 56, 49.4], cls: "led heart" };
@@ -270,24 +277,26 @@ const PRODUCT_PAGES = {
     },
   },
   clocks: {
-    name: "Wall Clock", title: "Wall Clocks", shape: "clock", photo: { src: "image/mockups/clock.jpg", ar: "1 / 1", box: [10.8, 10.8, 78.4, 78.4] }, typeLabel: "Choose size",
-    intro: "Turn your favourite photo into a wall clock. Choose a size, upload a photo and add a name.",
-    about: "Photo wall clock with a silent, non-ticking movement. Battery not included.",
+    name: "Wall Clock", title: "Wall Clocks", shape: "clock", photo: { src: "image/mockups/clock.jpg", ar: "1 / 1", box: [10.8, 10.8, 78.4, 78.4] }, typeLabel: "Choose style & size",
+    intro: "Turn your favourite photos into a wall clock. Choose a style, upload a photo and see it on your clock.",
+    about: "Photo wall clocks with a silent, non-ticking movement — a heart collage clock with eight photos, or a round clock with one photo on the dial. Battery not included.",
+    // group = style button. A type's "collage" shows the real product photo with the customer's photo in every window.
     types: [
-      { label: "10 in round", note: "Silent movement", price: 0 },
-      { label: "12 in round", note: "Silent movement", price: 0 },
-      { label: "14 in round", note: "Silent movement", price: 0 },
+      { label: "Heart collage clock", note: "8 heart-shaped photos", price: 0, group: "Heart Collage", collage: HEART_CLOCK },
+      { label: "10 in round", note: "Silent movement", price: 0, group: "Round Photo" },
+      { label: "12 in round", note: "Silent movement", price: 0, group: "Round Photo" },
+      { label: "14 in round", note: "Silent movement", price: 0, group: "Round Photo" },
     ],
     details: {
       highlights: [
-        { title: "Your photo on the dial", text: "Your favourite photo fills the clock face, with clear hands on top." },
+        { title: "Heart collage or round", text: "Eight heart-shaped photos around the dial, or one favourite photo filling a round clock face." },
         { title: "Silent movement", text: "No ticking sound — perfect for bedrooms, living rooms and offices." },
-        { title: "Three sizes", text: "Choose 10, 12 or 14 inch to suit your wall." },
+        { title: "See it before you order", text: "Upload a photo and see it on your clock straight away — even in 3D." },
         { title: "Ready to hang", text: "Comes ready to hang — just add a battery." },
       ],
       specs: [
-        ["Shape", "Round"],
-        ["Sizes", "10, 12 and 14 inch"],
+        ["Styles", "Heart collage (8 photos) or round (1 photo)"],
+        ["Round sizes", "10, 12 and 14 inch"],
         ["Movement", "Silent, non-ticking"],
         ["Power", "1 × AA battery (not included)"],
         ["Print", "Full-colour photo print"],
@@ -297,6 +306,7 @@ const PRODUCT_PAGES = {
         ["Does the clock tick?", "No, it has a silent movement, so there is no ticking sound."],
         ["Is a battery included?", "No — it uses one AA battery, available at any store."],
         ["Will the hands cover my photo?", "The hands are slim, so your photo stays clearly visible."],
+        ["Can each heart have a different photo?", "Yes — upload one photo here to preview it, then send the other seven photos on WhatsApp after ordering."],
       ],
     },
   },
@@ -973,7 +983,21 @@ function printsHTML(prints, d) {
   }).join("");
 }
 
+// Heart outline as a CSS clip-path (for photo windows in collage products)
+const heartClip = () => `polygon(${PHOTO_SHAPES.heart.pts(50).map(([x, y]) => `${(50 + x).toFixed(1)}% ${(50 + y).toFixed(1)}%`).join(", ")})`;
+
+// Collage products (e.g. the heart clock): before a photo is uploaded the real product photo shows as it is;
+// after, the customer's photo fills every window. slots = [centre left %, centre top %, size %, rotation°].
+function collageHTML(c, photo, adj) {
+  const slots = photo ? c.slots.map(([x, y, s, rot]) =>
+    `<div class="collage-slot" data-x="${x}" data-y="${y}" data-s="${s}" data-rot="${rot}" style="left:${x}%;top:${y}%;width:${s}%;transform:translate(-50%, -50%) rotate(${rot}deg);clip-path:${heartClip()}">
+      <span style="transform:rotate(${-rot}deg) scale(1.42)"><img src="${esc(photo)}" alt=""${adj ? ` style="${adjStyle(adj)}"` : ""}></span>
+    </div>`).join("") : "";
+  return `<div class="obj obj-photo obj-collage" style="aspect-ratio:${esc(c.ar)}"><img class="obj-bg" src="${esc(c.src)}" alt="" loading="lazy">${slots}</div>`;
+}
+
 function mockupHTML(p, d, photo, name, accent) {
+  if (p.collage) return collageHTML(p.collage, photo, p.adj);
   // "Your Name" is only a hint on an empty design; once there's a photo, show just the customer's own text
   const pr = p.prints ? printsHTML(p.prints, d) : printHTML(d, photo, name || (photo ? "" : p.sample ?? "Your Name"), p.adj);
   // Real product photo with the design placed on its printable area (box = left, top, width, height in %)
@@ -1406,7 +1430,7 @@ function setupDesignPage() {
     const mugSpec = t.mug ? Object.fromEntries(Object.entries(t.mug).map(([k, v]) => [k, v === "$c" ? c && c.hex : v])) : null;
     // Clothing in a colour other than white: show a drawn garment in that colour instead of the white photo
     const swap = !t.colors && p.colors && c && c.hex.toUpperCase() !== "#FFFFFF";
-    return { ...p, photo: swap ? null : t.photo || (t.mug ? null : p.photo), mugSpec, keySpec: t.key, color: swap ? c.hex : p.color, dark: swap && isDark(c.hex) };
+    return { ...p, photo: swap ? null : t.photo || (t.mug ? null : p.photo), collage: t.collage, mugSpec, keySpec: t.key, color: swap ? c.hex : p.color, dark: swap && isDark(c.hex) };
   };
   // T-shirts & hoodies: each print position (front, back, chest, sleeve) keeps its own photo, text and placement.
   // state.photo / name / adj always hold the position being edited; the others wait in state.sides.
@@ -1587,9 +1611,9 @@ function setupDesignPage() {
       if (out) out.textContent = a[i.dataset.adj] + "%";
     });
     if (!p.sides) {
-      const img = state.photo && $("d-mockup").querySelector(".mp-photo img");
-      $("d-mockup").classList.toggle("can-pan", !!img);
-      if (img) img.style.cssText = adjStyle(a);
+      const imgs = state.photo ? $("d-mockup").querySelectorAll(".mp-photo img, .collage-slot img") : [];
+      $("d-mockup").classList.toggle("can-pan", imgs.length > 0);
+      imgs.forEach((img) => { img.style.cssText = adjStyle(a); });
       refresh3D();
       return;
     }
@@ -1651,12 +1675,16 @@ function setupDesignPage() {
     redraw = requestAnimationFrame(() => {
       redraw = 0;
       const THREE = window.THREE;
-      const print = $("d-mockup").querySelector(".print");
+      // Collage products: the whole product photo (with the customer's photo in its windows) goes on the model
+      const collage = $("d-mockup").querySelector(".obj-collage");
+      const print = collage || $("d-mockup").querySelector(".print");
       if (!print) return;
-      const img = print.querySelector(".mp-photo img");
-      if (img && !img.complete) img.addEventListener("load", refresh3D, { once: true });
+      print.querySelectorAll(".mp-photo img, .obj-bg, .collage-slot img").forEach((img) => {
+        if (!img.complete) img.addEventListener("load", refresh3D, { once: true });
+      });
       const r = print.getBoundingClientRect();
-      const tex = new THREE.CanvasTexture(drawPrintCanvas(print, state.photo ? state.adj : null));
+      const edits = state.photo ? state.adj : null;
+      const tex = new THREE.CanvasTexture(collage ? drawCollageCanvas(collage, edits) : drawPrintCanvas(print, edits));
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 4;
       const c = colorOf();
@@ -1831,7 +1859,7 @@ function setupDesignPage() {
         dist: pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1 : 0 };
     };
     mock.addEventListener("pointerdown", (e) => {
-      const img = state.photo && e.target.closest(".mp-photo img");
+      const img = state.photo && e.target.closest(".mp-photo img, .collage-slot img");
       if (!img) return;
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       startPan(img);
@@ -1851,13 +1879,13 @@ function setupDesignPage() {
     });
     const endPan = (e) => {
       fingers.delete(e.pointerId);
-      const img = mock.querySelector(".mp-photo img");
+      const img = mock.querySelector(".mp-photo img, .collage-slot img");
       if (fingers.size && img) startPan(img); else pan = null; // one finger left after a pinch: carry on moving
     };
     mock.addEventListener("pointerup", endPan);
     mock.addEventListener("pointercancel", endPan);
     mock.addEventListener("wheel", (e) => {
-      if (!state.photo || !e.target.closest(".mp-photo")) return;
+      if (!state.photo || !e.target.closest(".mp-photo, .collage-slot")) return;
       e.preventDefault();
       state.adj.scale = clampScale(state.adj.scale - Math.sign(e.deltaY) * 5);
       applyAdjust();
@@ -2158,6 +2186,43 @@ function drawPrintCanvas(print, adj) {
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText(text, r.x + r.w / 2, r.y + r.h / 2, r.w);
+  });
+  return cv;
+}
+
+// Copies a collage product (its photo plus the customer's photo in each window) onto a canvas
+function drawCollageCanvas(obj, adj) {
+  const box = obj.getBoundingClientRect();
+  const cv = document.createElement("canvas");
+  cv.width = 1024;
+  cv.height = Math.max(2, Math.round((1024 * box.height) / (box.width || 1)));
+  const ctx = cv.getContext("2d");
+  const bg = obj.querySelector(".obj-bg");
+  if (bg && bg.naturalWidth) ctx.drawImage(bg, 0, 0, cv.width, cv.height);
+  const heart = PHOTO_SHAPES.heart.pts(0.5);
+  const a = adj || { scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, flip: false };
+  obj.querySelectorAll(".collage-slot").forEach((slot) => {
+    const img = slot.querySelector("img");
+    if (!img || !img.naturalWidth) return;
+    const size = (Number(slot.dataset.s) / 100) * cv.width;
+    const turn = (Number(slot.dataset.rot) * Math.PI) / 180;
+    ctx.save();
+    ctx.translate((Number(slot.dataset.x) / 100) * cv.width, (Number(slot.dataset.y) / 100) * cv.height);
+    ctx.rotate(turn);
+    ctx.beginPath();
+    heart.forEach(([x, y], i) => (i ? ctx.lineTo(x * size, y * size) : ctx.moveTo(x * size, y * size)));
+    ctx.closePath();
+    ctx.clip();
+    ctx.rotate(-turn);
+    // Same as the preview: the photo covers a square 1.42 × the window, then the customer's edits
+    const S = size * 1.42;
+    const fit = (getComputedStyle(img).objectFit === "contain" ? Math.min : Math.max)(S / img.naturalWidth, S / img.naturalHeight);
+    ctx.translate((a.x / 100) * S, (a.y / 100) * S);
+    ctx.rotate((a.rot * Math.PI) / 180);
+    ctx.scale(((a.flip ? -1 : 1) * a.scale * a.sw) / 10000, (a.scale * a.sh) / 10000);
+    ctx.filter = (adj && adjFilter(adj)) || "none";
+    ctx.drawImage(img, (-img.naturalWidth * fit) / 2, (-img.naturalHeight * fit) / 2, img.naturalWidth * fit, img.naturalHeight * fit);
+    ctx.restore();
   });
   return cv;
 }
