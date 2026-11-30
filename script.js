@@ -14,7 +14,7 @@ const SETTINGS = {
 // Add an "image" path like "image/frames.jpg" to show a real photo instead of the drawn mockup.
 const CATEGORIES = [
   { name: "Photo Frames", item: "frames" },
-  { name: "Wall Clocks", item: "clocks" },
+  { name: "Wall Clocks", item: "clocks", image: "image/wallclock.jpg" },
   { name: "Photo Mugs", item: "mugs", image: "image/mug.jpg" },
   { name: "Magic Photo Mug", item: "magicmugs" },
   { name: "Sipper & Travel Bottles", item: "bottles" },
@@ -34,7 +34,7 @@ const CATEGORIES = [
 // Bestseller cards on the homepage (price = starting price in ₹)
 const PRODUCTS = [
   { name: "Acrylic Photo Frame", note: "Crystal-clear, wall or table", price: 0, item: "frames" },
-  { name: "Personalised Wall Clock", note: "Your photo, silent movement", price: 0, item: "clocks" },
+  { name: "Personalised Wall Clock", note: "Your photo, silent movement", price: 0, item: "clocks", image: "image/wallclock.jpg" },
   { name: "Magic Photo Mug", note: "Photo appears with hot drinks", price: 0, item: "magicmugs", image: "image/mug.jpg" },
   { name: "Premium Photo Album", note: "Hardcover, lay-flat pages", price: 0, item: "albums" },
   { name: "Custom Mobile Case", note: "For most phone models", price: 0, item: "cases" },
