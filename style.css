@@ -670,6 +670,11 @@ h3 { letter-spacing: -0.01em; }
 .model-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 10px; }
 .model-tile { display: flex; align-items: center; justify-content: center; min-height: 54px; padding: 10px 14px; background: var(--white); border: 1px solid var(--line-strong); border-radius: 14px; text-decoration: none; color: var(--ink); font-weight: 700; font-size: 15px; text-align: center; }
 .model-tile[hidden] { display: none; }
+.model-tile { flex-direction: column; gap: 10px; padding: 14px 12px; }
+.phone-thumb { width: 42px; height: auto; flex: none; transition: transform .2s; }
+.model-tile:hover .phone-thumb { transform: translateY(-3px) rotate(-4deg); }
+.thumb-body { fill: #ECECF0; stroke: #C9C9D1; stroke-width: 2.5; }
+.model-tile .cam-lens { stroke-width: 3; }
 .model-tile:hover { border-color: var(--teal); background: var(--teal-tint); color: var(--ink); }
 .picker-request { margin-top: 18px !important; }
 .custom-model { margin-top: 24px; max-width: 560px; background: var(--cream); border-radius: 18px; padding: 18px 20px; }

@@ -124,43 +124,100 @@ const PHONE_BRANDS = [
   { key: "infinix", name: "Infinix", models: ["GT 20 Pro", "Zero 40", "Note 40 Pro", "Hot 50", "Smart 8"] },
 ];
 
-// Camera layouts on the back of mobile cases (used by the preview and the 3D view).
-// All sizes are fractions of the case width, from its top-left corner:
-// box = [left, top, width, height, "rect" | "round" | "pill"] (or null for separate lenses), lenses = [[x, y]…], flash = [x, y]
+// Camera layouts on the back of phones (used by the case preview, the 3D view and the model list).
+// All sizes are fractions of the phone width, from its top-left corner:
+// box = [left, top, width, height, "rect" | "round" | "pill", corner] (null = separate lenses with no island),
+// lenses = [[x, y]…], lr = lens radius, flash = [x, y]
 const CASE_CAMS = {
-  square: { box: [0.07, 0.07, 0.44, 0.44, "rect"], lenses: [[0.19, 0.19], [0.19, 0.39], [0.39, 0.29]], flash: [0.39, 0.13] },
-  square2: { box: [0.07, 0.07, 0.44, 0.44, "rect"], lenses: [[0.19, 0.19], [0.39, 0.39]], flash: [0.39, 0.15] },
-  bar: { box: [0, 0.26, 1, 0.19, "rect"], lenses: [[0.2, 0.355], [0.42, 0.355]], flash: [0.8, 0.355] },
-  vertical: { box: null, lenses: [[0.17, 0.17], [0.17, 0.37], [0.17, 0.57]], flash: [0.34, 0.17] },
-  pill: { box: [0.07, 0.07, 0.22, 0.56, "pill"], lenses: [[0.18, 0.2], [0.18, 0.43]], flash: [0.36, 0.18] },
-  round: { box: [0.24, 0.06, 0.52, 0.52, "round"], lenses: [[0.39, 0.21], [0.61, 0.21], [0.5, 0.42]], flash: [0.66, 0.4] },
+  // iPhone 11–16 Pro: square island, three lenses in a triangle
+  sq3: { box: [0.06, 0.05, 0.42, 0.42, "rect"], lenses: [[0.17, 0.16], [0.17, 0.36], [0.36, 0.26]], lr: 0.085, flash: [0.37, 0.11] },
+  // iPhone 13–15: square island, two lenses on a diagonal
+  sq2d: { box: [0.06, 0.05, 0.42, 0.42, "rect"], lenses: [[0.17, 0.16], [0.36, 0.36]], lr: 0.085, flash: [0.37, 0.13] },
+  // iPhone 11–12: square island, two lenses one above the other
+  sq2v: { box: [0.06, 0.05, 0.42, 0.42, "rect"], lenses: [[0.17, 0.16], [0.17, 0.36]], lr: 0.085, flash: [0.36, 0.16] },
+  // iPhone 17 Pro / 18 Pro: camera plateau across the whole top
+  plateau: { box: [0, 0.04, 1, 0.38, "rect", 0.06], lenses: [[0.16, 0.14], [0.16, 0.32], [0.34, 0.23]], lr: 0.08, flash: [0.82, 0.13] },
+  // iPhone 17 Air: thin bar across the top with one lens
+  bar1: { box: [0, 0.06, 1, 0.17, "rect", 0.03], lenses: [[0.16, 0.145]], lr: 0.065, flash: [0.32, 0.145] },
+  // iPhone 16 / 17, OnePlus Nord, Vivo V40 / V50: tall pill with two lenses
+  pill2v: { box: [0.06, 0.05, 0.22, 0.44, "pill"], lenses: [[0.17, 0.16], [0.17, 0.38]], lr: 0.08, flash: [0.36, 0.16] },
+  // iPhone 16e / 17e: one lens, no island
+  single: { box: null, lenses: [[0.15, 0.13]], lr: 0.085, flash: [0.15, 0.28] },
+  // Samsung Galaxy S, most A / M / F models: three separate lenses down the left
+  vert3: { box: null, lenses: [[0.16, 0.15], [0.16, 0.33], [0.16, 0.51]], lr: 0.075, flash: [0.32, 0.15] },
+  // Two big separate lenses down the left
+  vert2: { box: null, lenses: [[0.17, 0.17], [0.17, 0.4]], lr: 0.095, flash: [0.35, 0.17] },
+  // Samsung Galaxy S Ultra: three big lenses plus a second column
+  ultra: { box: null, lenses: [[0.15, 0.14], [0.15, 0.31], [0.15, 0.48], [0.33, 0.235], [0.33, 0.4]], lr: 0.07, flash: [0.33, 0.1] },
+  // Samsung Galaxy A26 / A36 / A56: raised pill island with three lenses
+  pill3v: { box: [0.06, 0.05, 0.22, 0.62, "pill"], lenses: [[0.17, 0.16], [0.17, 0.34], [0.17, 0.52]], lr: 0.075, flash: [0.36, 0.16] },
+  // OnePlus 11–13, Xiaomi 14 Civi, Redmi A4 / 14C: round module towards the left
+  roundL: { box: [0.06, 0.05, 0.46, 0.46, "round"], lenses: [[0.2, 0.19], [0.38, 0.19], [0.29, 0.36]], lr: 0.075, flash: [0.6, 0.1] },
+  // Vivo X, Realme number series, Oppo Find: big round module in the middle
+  roundC: { box: [0.24, 0.06, 0.52, 0.52, "round"], lenses: [[0.39, 0.21], [0.61, 0.21], [0.5, 0.42]], lr: 0.08, flash: [0.66, 0.4] },
+  // Xiaomi 14 / 15: square island with three lenses and the flash in a 2 × 2 grid
+  sq4: { box: [0.06, 0.05, 0.44, 0.44, "rect"], lenses: [[0.18, 0.17], [0.38, 0.17], [0.18, 0.37]], lr: 0.08, flash: [0.38, 0.37] },
+  // Big squircle island (Redmi Note 14, Motorola Edge, Oppo Reno 13, iQOO 13, Realme GT…)
+  sqbig: { box: [0.06, 0.05, 0.5, 0.5, "rect"], lenses: [[0.2, 0.19], [0.42, 0.19], [0.2, 0.41]], lr: 0.085, flash: [0.42, 0.41] },
+  // Tall rectangle island with three lenses (Redmi Note 13, Moto G, iQOO Z9…)
+  rect3: { box: [0.06, 0.05, 0.26, 0.6, "rect"], lenses: [[0.19, 0.17], [0.19, 0.35], [0.19, 0.53]], lr: 0.075, flash: [0.41, 0.13] },
+  // Google Pixel 9 Pro / 10: floating visor with three lenses
+  visor: { box: [0.06, 0.22, 0.88, 0.17, "pill"], lenses: [[0.2, 0.305], [0.38, 0.305], [0.56, 0.305]], lr: 0.065, flash: [0.8, 0.305] },
+  // Google Pixel 9: floating visor with two lenses
+  visor2: { box: [0.06, 0.22, 0.88, 0.17, "pill"], lenses: [[0.22, 0.305], [0.42, 0.305]], lr: 0.065, flash: [0.8, 0.305] },
+  // Google Pixel 7a / 8 / 8a: bar from edge to edge, two lenses
+  bar2: { box: [0, 0.22, 1, 0.17, "rect", 0.02], lenses: [[0.2, 0.305], [0.4, 0.305]], lr: 0.065, flash: [0.8, 0.305] },
+  // Google Pixel 8 Pro: bar from edge to edge, three lenses
+  bar3: { box: [0, 0.22, 1, 0.17, "rect", 0.02], lenses: [[0.2, 0.305], [0.38, 0.305], [0.56, 0.305]], lr: 0.065, flash: [0.8, 0.305] },
+  // Google Pixel 9a: flat, two small lenses side by side
+  flat2h: { box: [0.06, 0.06, 0.36, 0.15, "pill"], lenses: [[0.15, 0.135], [0.33, 0.135]], lr: 0.06, flash: [0.5, 0.135] },
+  // Nothing Phone (3a): wide pill in the middle with three lenses
+  pillH3: { box: [0.22, 0.06, 0.56, 0.18, "pill"], lenses: [[0.34, 0.15], [0.5, 0.15], [0.66, 0.15]], lr: 0.065, flash: [0.85, 0.15] },
+  // Nothing Phone (1) / (2) / (2a), CMF Phone 1: pill with two lenses side by side
+  pillH2: { box: [0.06, 0.06, 0.42, 0.18, "pill"], lenses: [[0.17, 0.15], [0.37, 0.15]], lr: 0.07, flash: [0.56, 0.15] },
 };
-// Which camera layout a phone has. Edit here if a model looks wrong.
+// Which layout each model has: per brand, the first pattern that matches the model name wins.
+// Edit or add a line here if a phone looks wrong (patterns are lower case).
+const PHONE_CAMS = {
+  apple: [[/1[78] pro/, "plateau"], [/air/, "bar1"], [/1[67]e$/, "single"], [/1[67]( plus)?$/, "pill2v"], [/pro/, "sq3"], [/1[345]( plus| mini)?$/, "sq2d"], [/1[12]( mini)?$/, "sq2v"]],
+  samsung: [[/ultra/, "ultra"], [/a(26|36|56)/, "pill3v"], [/./, "vert3"]],
+  oneplus: [[/nord 3|nord ce3/, "vert2"], [/nord/, "pill2v"], [/./, "roundL"]],
+  redmi: [[/note 14/, "sqbig"], [/a4|14c/, "roundL"], [/13c/, "rect3"], [/^13$/, "vert2"], [/./, "vert3"]],
+  xiaomi: [[/civi/, "roundL"], [/./, "sq4"]],
+  poco: [[/f6/, "vert2"], [/c75|m6$/, "roundC"], [/./, "sqbig"]],
+  vivo: [[/x\d/, "roundC"], [/v(40|50)|t3 ultra/, "pill2v"], [/v30|t3$/, "sqbig"], [/./, "roundC"]],
+  realme: [[/gt|c65/, "sqbig"], [/./, "roundC"]],
+  oppo: [[/find/, "roundC"], [/reno 13|k13/, "sqbig"], [/reno 1[12]/, "pill2v"], [/a79/, "vert2"], [/./, "roundC"]],
+  iqoo: [[/neo/, "pill2v"], [/z9/, "rect3"], [/./, "sqbig"]],
+  google: [[/9a/, "flat2h"], [/9 pro|10/, "visor"], [/pixel 9/, "visor2"], [/8 pro/, "bar3"], [/./, "bar2"]],
+  nothing: [[/cmf phone 2/, "vert3"], [/\(3a\)|\(3\)/, "pillH3"], [/./, "pillH2"]],
+  motorola: [[/edge/, "sqbig"], [/./, "rect3"]],
+  infinix: [[/note/, "roundC"], [/./, "sqbig"]],
+};
 function camFor(brand, model) {
   const m = model.toLowerCase();
-  if (brand === "apple") return m.includes("air") ? "bar" : m.includes("pro") ? "square" : "square2";
-  if (brand === "google") return "bar";
-  if (brand === "samsung") return "vertical";
-  if (brand === "nothing") return "pill";
-  if (brand === "oneplus") return m.includes("nord") ? "pill" : "round";
-  if (["vivo", "iqoo", "realme", "oppo", "xiaomi"].includes(brand)) return "round";
-  return "square";
+  const hit = (PHONE_CAMS[brand] || []).find(([re]) => re.test(m));
+  return hit ? hit[1] : "sqbig";
 }
-// The camera drawn on the case preview (an SVG laid over the print, sized by the case width)
-function caseCamSVG(cam) {
-  const c = CASE_CAMS[cam] || CASE_CAMS.square;
+// The camera parts as SVG shapes (100 units = the phone width)
+function camShapes(cam) {
+  const c = CASE_CAMS[cam] || CASE_CAMS.sqbig;
   const u = (n) => +(n * 100).toFixed(1);
   let box = "";
   if (c.box) {
-    const [x, y, w, h, shape] = c.box;
-    const r = shape === "rect" ? Math.min(w, h) * 0.24 : Math.min(w, h) / 2;
+    const [x, y, w, h, shape, corner] = c.box;
+    const r = shape === "rect" ? (corner ?? Math.min(w, h) * 0.24) : Math.min(w, h) / 2;
     box = shape === "round"
       ? `<circle cx="${u(x + w / 2)}" cy="${u(y + h / 2)}" r="${u(w / 2)}" class="cam-box"/>`
       : `<rect x="${u(x)}" y="${u(y)}" width="${u(w)}" height="${u(h)}" rx="${u(r)}" class="cam-box"/>`;
   }
-  const lenses = c.lenses.map(([x, y]) => `<circle cx="${u(x)}" cy="${u(y)}" r="7.5" class="cam-lens"/><circle cx="${u(x)}" cy="${u(y)}" r="3" class="cam-glass"/>`).join("");
-  return `<svg class="case-cam" viewBox="0 0 100 100" aria-hidden="true">${box}${lenses}<circle cx="${u(c.flash[0])}" cy="${u(c.flash[1])}" r="2.6" class="cam-flash"/></svg>`;
+  const lenses = c.lenses.map(([x, y]) => `<circle cx="${u(x)}" cy="${u(y)}" r="${u(c.lr)}" class="cam-lens"/><circle cx="${u(x)}" cy="${u(y)}" r="${u(c.lr * 0.42)}" class="cam-glass"/>`).join("");
+  return `${box}${lenses}<circle cx="${u(c.flash[0])}" cy="${u(c.flash[1])}" r="2.6" class="cam-flash"/>`;
 }
+// The camera drawn on the case preview (laid over the print, sized by the case width)
+const caseCamSVG = (cam) => `<svg class="case-cam" viewBox="0 0 100 100" aria-hidden="true">${camShapes(cam)}</svg>`;
+// Small picture of the back of a phone, for the model list
+const phoneThumbSVG = (cam) => `<svg class="phone-thumb" viewBox="0 0 100 205" aria-hidden="true"><rect x="1.5" y="1.5" width="97" height="202" rx="16" class="thumb-body"/>${camShapes(cam)}</svg>`;
 
 // Mug colour choices (name + colour code)
 const MUG_COLORS_PATCH = [
@@ -1277,7 +1334,7 @@ function renderPhonePicker(p, key) {
         <input class="text-input model-search" id="model-search" type="search" placeholder="Search ${esc(brand.name)} models…">
       </div>
       <div class="model-grid" id="model-grid">${brand.models.map((m) =>
-        `<a class="model-tile" href="${base}&brand=${encodeURIComponent(brand.key)}&model=${encodeURIComponent(m)}">${esc(m)}</a>`).join("")}</div>
+        `<a class="model-tile" href="${base}&brand=${encodeURIComponent(brand.key)}&model=${encodeURIComponent(m)}">${phoneThumbSVG(camFor(brand.key, m))}<span>${esc(m)}</span></a>`).join("")}</div>
       <p class="small-note" id="model-none" hidden>No model matches your search.</p>
       ${request(`Hi MG Print, I want a mobile case for my ${brand.name} phone. My model is: `, brand.name + " ")}`;
     $("model-search").addEventListener("input", (e) => {
@@ -1294,7 +1351,7 @@ function renderPhonePicker(p, key) {
   }
 
   const phone = custom || `${brand.name} ${model}`;
-  p.cam = custom ? "square" : camFor(brand.key, model);
+  p.cam = custom ? "sqbig" : camFor(brand.key, model);
   box.innerHTML = `<div class="phone-bar">
       <span class="phone-bar-icon" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M11 18h2"/></svg></span>
       <div><small>Designing a case for</small><b>${esc(phone)}</b>${custom ? `<small>Model typed by you · we'll confirm it fits before printing</small>` : ""}</div>
@@ -2149,7 +2206,7 @@ function build3D(THREE, kind, aspect, tex, color, cam) {
     add(new THREE.BoxGeometry(w, h, depth), [side, side, side, side, printMat, white]);
     if (kind === "case") {
       // Camera bump on the printed back, from the same layout as the 2D preview
-      const c = CASE_CAMS[cam] || CASE_CAMS.square;
+      const c = CASE_CAMS[cam] || CASE_CAMS.sqbig;
       const at = (x, y) => [-w / 2 + x * w, h / 2 - y * w]; // fractions of the case width, from the top-left
       const dark = mat(0x141416, { roughness: 0.25 });
       const z = depth / 2;
@@ -2162,8 +2219,8 @@ function build3D(THREE, kind, aspect, tex, color, cam) {
       const lensZ = z + (c.box ? 0.06 : 0) + 0.03;
       c.lenses.forEach(([x, y]) => {
         const [lx, ly] = at(x, y);
-        add(new THREE.CylinderGeometry(0.075 * w, 0.075 * w, 0.06, 32), mat(0x0b0b0c, { roughness: 0.15, metalness: 0.4 }), lx, ly, lensZ).rotation.x = Math.PI / 2;
-        add(new THREE.CircleGeometry(0.035 * w, 24), mat(0x1e2b3c, { roughness: 0.05, metalness: 0.6 }), lx, ly, lensZ + 0.031);
+        add(new THREE.CylinderGeometry(c.lr * w, c.lr * w, 0.06, 32), mat(0x0b0b0c, { roughness: 0.15, metalness: 0.4 }), lx, ly, lensZ).rotation.x = Math.PI / 2;
+        add(new THREE.CircleGeometry(c.lr * 0.42 * w, 24), mat(0x1e2b3c, { roughness: 0.05, metalness: 0.6 }), lx, ly, lensZ + 0.031);
       });
       const [fx, fy] = at(...c.flash);
       add(new THREE.CircleGeometry(0.026 * w, 20), mat(0xf6e7b0, { emissive: 0x332a10 }), fx, fy, z + (c.box ? 0.061 : 0.001));
