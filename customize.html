@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Personalise Your Gift – MG Print</title>
   <meta name="description" content="Pick a design, upload your photo, add a name and order your personalised gift from MG Print.">
+  <!-- Link preview (WhatsApp, Facebook, etc.) -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="MG Print">
+  <meta property="og:title" content="Personalise your gift – MG Print">
+  <meta property="og:description" content="Upload your photo, edit it, see it live in 3D and order on WhatsApp. Delivery across India.">
+  <meta property="og:image" content="https://sachinseller26-oss.github.io/customized-wale/image/logo.jpg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -21,9 +27,8 @@
         <span class="logo-text">MG<span> Print</span></span>
       </a>
       <nav class="header-nav" aria-label="Account">
-        <a href="#" class="nav-link">Track order</a>
-        <a href="#" class="nav-link">Login</a>
-        <a href="#" class="nav-link cart-btn">Cart (<span class="cart-count">0</span>)</a>
+        <a href="#" class="nav-link wa-link" data-msg="Hi MG Print, I want to track my order.">Track order</a>
+        <a href="cart.html" class="nav-link cart-btn">Cart (<span class="cart-count">0</span>)</a>
       </nav>
     </div>
   </header>
@@ -70,7 +75,7 @@
     <!-- TRUST STRIP -->
     <section class="container section">
       <div class="trust">
-        <div class="trust-item"><span class="trust-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B5A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><div><strong>Delivery across India</strong><small>[Delivery time / free above ₹___]</small></div></div>
+        <div class="trust-item"><span class="trust-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B5A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><div><strong>Delivery across India</strong><small>Ask us for your delivery date</small></div></div>
         <div class="trust-item"><span class="trust-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B5A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><div><strong>Preview before you pay</strong><small>See your photo on every design</small></div></div>
         <div class="trust-item"><span class="trust-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B5A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><div><strong>Secure payments</strong><small>UPI, cards, COD</small></div></div>
         <div class="trust-item"><span class="trust-icon"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#0B5A55" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg></span><div><strong>Safe packaging</strong><small>Packed to arrive perfect</small></div></div>
@@ -87,7 +92,7 @@
           <h2>FAQs</h2>
           <details class="faq"><summary>What photo quality do I need?</summary><p>A clear, well-lit photo from a phone camera works well. Avoid screenshots.</p></details>
           <details class="faq"><summary>Can I change the text on a design?</summary><p>Yes — type your name or message in the designer and the preview updates instantly.</p></details>
-          <details class="faq"><summary>How long does delivery take?</summary><p>[Your delivery time]</p></details>
+          <details class="faq"><summary>How long does delivery take?</summary><p>We deliver across India, and the time depends on your location. Use "Check delivery" above, or send us your pincode on WhatsApp and we'll tell you the delivery date before you order.</p></details>
           <div id="extra-faqs"></div>
         </div>
       </div>
@@ -101,20 +106,77 @@
       <div class="designer-preview">
         <!-- T-shirts & hoodies only: choose the print position (front, back, chest, sleeves) -->
         <div class="chips side-tabs" id="d-sides" role="group" aria-label="Print position" hidden></div>
-        <div class="obj-stage" id="d-mockup"></div>
+        <div class="seg view-switch" id="d-view" role="group" aria-label="Preview type">
+          <button type="button" class="active" data-view="2d" aria-pressed="true">Preview</button>
+          <button type="button" data-view="3d" aria-pressed="false">3D view</button>
+        </div>
+        <div class="preview-wrap">
+          <div class="obj-stage" id="d-mockup"></div>
+          <!-- 3D view sits on top of the 2D preview (which stays underneath so the print can be copied from it) -->
+          <div class="view3d" id="d-3d" hidden>
+            <div class="view3d-canvas" id="d-3d-canvas"></div>
+            <p class="view3d-hint"><span id="d-3d-hint">Drag to turn</span> · <button type="button" id="d-3d-reset">Reset view</button></p>
+          </div>
+          <!-- Before a photo: a big upload button on the preview. After: a button to reopen the editor. -->
+          <label class="preview-btn" id="d-preview-upload" for="d-photo">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+            <span id="d-preview-upload-text">Upload photo</span>
+          </label>
+          <button type="button" class="preview-btn" id="d-edit-open" hidden>✎ Edit photo</button>
+        </div>
         <div class="preview-note" id="d-preview-note">Live preview · your photo stays on your device</div>
-        <!-- T-shirts & hoodies only: the photo is adjusted with the mouse on the preview; these are the extras -->
-        <div class="adjust" id="d-adjust" hidden>
-          <span class="adjust-info" id="d-adj-info" aria-live="polite"></span>
-          <span class="option-label">Photo shape</span>
-          <div class="adjust-btns adjust-shapes" id="d-shapes" role="group" aria-label="Photo shape"></div>
-          <label class="adjust-range">Stretch width <input type="range" id="d-stretch-w" min="20" max="400" value="100"></label>
-          <label class="adjust-range">Stretch height <input type="range" id="d-stretch-h" min="20" max="400" value="100"></label>
-          <div class="adjust-btns">
-            <button type="button" id="d-center">Centre</button>
-            <button type="button" id="d-unstretch">Undo stretch</button>
-            <button type="button" id="d-reset">Reset</button>
-            <button type="button" id="d-remove">Remove photo</button>
+
+        <!-- Photo editor: opens after a photo is uploaded. The Shape tab is for T-shirts, polos & hoodies only. -->
+        <div class="editor" id="d-adjust" hidden>
+          <div class="editor-head">
+            <b>Edit your photo</b>
+            <label class="editor-change" for="d-photo">Change photo</label>
+          </div>
+          <div class="editor-tabs" id="d-tabs" role="tablist" aria-label="Photo tools">
+            <button type="button" role="tab" data-tab="crop">✂ Crop</button>
+            <button type="button" role="tab" data-tab="shape">◆ Shape</button>
+            <button type="button" role="tab" data-tab="filters">✦ Filters</button>
+            <button type="button" role="tab" data-tab="adjust">☀ Adjust</button>
+          </div>
+
+          <div class="editor-pane" data-pane="crop">
+            <p class="editor-tip" id="d-tip"></p>
+            <div class="tool-grid">
+              <button type="button" data-act="rot-l"><i aria-hidden="true">⟲</i>Rotate left</button>
+              <button type="button" data-act="rot-r"><i aria-hidden="true">⟳</i>Rotate right</button>
+              <button type="button" data-act="flip"><i aria-hidden="true">⇋</i>Mirror</button>
+              <button type="button" data-act="center"><i aria-hidden="true">⊕</i>Centre</button>
+            </div>
+            <div class="seg" id="d-fit" role="group" aria-label="Fit or fill">
+              <button type="button" data-fit="">Fill the area</button>
+              <button type="button" data-fit="contain">Show whole photo</button>
+            </div>
+            <label class="adjust-range">Zoom <input type="range" data-adj="scale" min="10" max="400"><b class="val"></b></label>
+            <span class="adjust-info" id="d-adj-info" aria-live="polite"></span>
+          </div>
+
+          <div class="editor-pane" data-pane="shape" hidden>
+            <div class="adjust-btns adjust-shapes" id="d-shapes" role="group" aria-label="Photo shape"></div>
+            <label class="adjust-range">Stretch width <input type="range" data-adj="sw" min="20" max="400"><b class="val"></b></label>
+            <label class="adjust-range">Stretch height <input type="range" data-adj="sh" min="20" max="400"><b class="val"></b></label>
+            <div class="adjust-btns"><button type="button" data-act="unstretch">Undo stretch</button></div>
+          </div>
+
+          <div class="editor-pane" data-pane="filters" hidden>
+            <div class="looks" id="d-looks" role="group" aria-label="Photo filter"></div>
+          </div>
+
+          <div class="editor-pane" data-pane="adjust" hidden>
+            <label class="adjust-range">Brightness <input type="range" data-adj="br" min="50" max="150"><b class="val"></b></label>
+            <label class="adjust-range">Contrast <input type="range" data-adj="ct" min="50" max="150"><b class="val"></b></label>
+            <label class="adjust-range">Saturation <input type="range" data-adj="sat" min="0" max="200"><b class="val"></b></label>
+            <div class="adjust-btns"><button type="button" data-act="colours">Reset colours</button></div>
+          </div>
+
+          <div class="editor-foot">
+            <button type="button" data-act="reset">Reset all</button>
+            <button type="button" data-act="remove" id="d-remove">Remove</button>
+            <button type="button" class="btn btn-primary" data-act="done">Apply ✓</button>
           </div>
         </div>
       </div>
@@ -123,10 +185,11 @@
         <div>
           <span class="pill" id="d-tag">Design</span>
           <h2 id="d-title">Design</h2>
+          <p class="d-intro" id="d-intro" hidden></p>
           <div class="price-row">
             <span class="big-price" id="d-price">₹0</span>
             <span class="mrp" id="d-mrp" hidden></span>
-            <span style="font-size: 14px; color: var(--muted)">Inclusive of all taxes</span>
+            <span style="font-size: 14px; color: var(--muted)" id="d-price-note">Inclusive of all taxes</span>
           </div>
         </div>
 
@@ -145,6 +208,7 @@
             <small id="d-upload-sub">JPG or PNG, high resolution recommended</small>
           </label>
           <input type="file" id="d-photo" accept="image/jpeg,image/png" class="sr-only">
+          <p class="photo-warn" id="d-photo-warn" role="status" hidden></p>
         </div>
 
         <div>
@@ -186,7 +250,7 @@
   <footer class="site-footer">
     <div class="container footer-bottom" style="padding-top: 28px; border-top: 0">
       <span>© <span id="year">2026</span> MG Print</span>
-      <span>[Phone] · [WhatsApp] · [Email]</span>
+      <span>Call / WhatsApp 9370467551 · sachinseller26@gmail.com</span>
     </div>
   </footer>
 

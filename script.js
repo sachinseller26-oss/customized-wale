@@ -2,7 +2,7 @@
    MG Print – site script
    ---------------------------------------------------------
    EDIT THE SETTINGS BELOW. Everything else works on its own.
-   A price of 0 shows as "₹ ___" until you fill it in.
+   A price of 0 shows as "Price on request" until you fill it in.
    ========================================================= */
 
 const SETTINGS = {
@@ -33,7 +33,7 @@ const CATEGORIES = [
 
 // Bestseller cards on the homepage (price = starting price in ₹)
 const PRODUCTS = [
-  { name: "Acrylic Photo Frame", note: "Crystal-clear, wall or table", price: 0, item: "frames", link: "product.html" },
+  { name: "Acrylic Photo Frame", note: "Crystal-clear, wall or table", price: 0, item: "frames" },
   { name: "Personalised Wall Clock", note: "Your photo, silent movement", price: 0, item: "clocks" },
   { name: "Magic Photo Mug", note: "Photo appears with hot drinks", price: 0, item: "magicmugs", image: "image/mug.jpg" },
   { name: "Premium Photo Album", note: "Hardcover, lay-flat pages", price: 0, item: "albums" },
@@ -63,7 +63,7 @@ const FRAME_OPTIONS = {
 // Every product: one "your photo" print. The designer opens right on the product page.
 const PHOTO_ONLY = [{ name: "Your Photo", tag: "Custom photo", layout: "full", bg: "#EFE4D3", fg: "#FFFFFF", title: "" }];
 
-// T-shirts & hoodies: the photo sits straight on the cloth and can be resized, moved and rotated
+// T-shirts, polos & hoodies: the photo sits straight on the cloth and can be resized, stretched, shaped, moved and rotated
 const GARMENT_DESIGNS = [{ name: "Your Design", tag: "Custom print", layout: "free", bg: "transparent", fg: "#161616", title: "" }];
 // Print positions on T-shirts & hoodies (view = which side of the garment it's on).
 // Left/right are the wearer's, so the left chest shows on the right of the picture.
@@ -84,12 +84,6 @@ const NAMEPLATE_DESIGNS = [
   { name: "Nameplate", tag: "Custom nameplate", layout: "circle", bg: "#0B5A55", fg: "#FFF8EE", title: "Welcome" },
 ];
 
-// Polo T-shirts: company name on the left chest until a logo is uploaded, then logo + name.
-// bg "transparent" lets the shirt colour show through.
-const POLO_DESIGNS = [
-  { name: "Polo", tag: "Logo print", layout: "text", bg: "transparent", fg: "#221A14", title: "" },
-  { name: "Polo", tag: "Logo print", layout: "logo", bg: "transparent", fg: "#221A14", title: "" },
-];
 
 // Clothing colours (name + colour code). White shows the real photo; other colours show a drawn garment.
 const GARMENT_COLORS = [
@@ -637,16 +631,24 @@ const PRODUCT_PAGES = {
   polos: {
     name: "Polo T-Shirt", title: "Polo T-Shirts", shape: "polo", typeLabel: "Choose size",
     photo: { src: "image/mockups/polo.jpg", ar: "700 / 780", box: [55, 31.4, 12.9, 11.5] },
-    designs: POLO_DESIGNS, photoOptional: true,
-    colorLabel: "Polo colour", colors: GARMENT_COLORS,
+    colorLabel: "Polo colour", colors: GARMENT_COLORS, designs: GARMENT_DESIGNS, sides: true, startSide: "lchest", logo: true,
+    // Front sits below the button placket
+    places: {
+      front: { photo: [28.6, 45, 34.3, 32], drawn: [33, 30, 34, 34] },
+      lchest: { photo: [55, 31.4, 12.9, 11.5], drawn: [55, 26, 13, 13] },
+      rchest: { photo: [23.6, 31.4, 12.9, 11.5], drawn: [32, 26, 13, 13] },
+      lsleeve: { photo: [76, 30, 8, 10], drawn: [84, 22, 10, 10] },
+      rsleeve: { photo: [10, 31, 8, 10], drawn: [6, 22, 10, 10] },
+      back: { drawn: [30, 16, 40, 46] },
+    },
     textLabel: "Company or team name", placeholder: "e.g. Sharma Traders", sample: "Your Company",
-    intro: "Polo T-shirts with your logo printed on the chest — ideal for staff uniforms, teams, events and businesses. Choose a size and colour, upload your logo and add your company or team name.",
+    intro: "Polo T-shirts with your logo printed on the chest — ideal for staff uniforms, teams, events and businesses. Choose a size and colour, upload your logo for the chest, back or sleeves, then resize, stretch, shape and place it exactly where you want.",
     about: "Smart collared polo T-shirts with your logo printed on the left chest, and optionally on the back. A professional look for offices, shops, restaurants, sports teams, colleges and events. Special prices on bulk orders.",
     types: SIZES.map((s) => ({ label: s, note: "", price: 0 })),
     details: {
       highlights: [
         { title: "Crisp logo print", text: "Your logo is printed sharp and clear, with colours that stay bright after many washes." },
-        { title: "Chest and back printing", text: "Logo on the left chest as standard. Add your company name or a large logo on the back too — tell us when you order." },
+        { title: "Chest and back printing", text: "Logo on the left chest as standard. Add your company name or a large logo on the back too — tap Back in the designer." },
         { title: "Smart unisex fit", text: "A classic collared polo with a button placket that looks neat on men and women. Sizes S to XXL." },
         { title: "Comfortable pique fabric", text: "[e.g. Poly-cotton pique, 220 GSM] — breathable, durable and comfortable for a full working day." },
       ],
@@ -683,7 +685,7 @@ const PRODUCT_PAGES = {
       faqs: [
         ["What logo file should I upload?", "A high-resolution JPG or PNG works best. A PNG with a transparent background gives the cleanest print."],
         ["Can I order different sizes in one order?", "Yes. Add each size to your cart, or tell us the size breakup on WhatsApp for bulk orders."],
-        ["Can you print on the back as well?", "Yes — add your company name or a large logo on the back. Mention it when you order."],
+        ["Can you print on the back as well?", "Yes — tap Back in the designer and add your company name or a large logo there."],
         ["Do you offer bulk pricing?", "Yes, the price per piece goes down as quantity goes up. See the bulk pricing table or ask us for a quote."],
       ],
     },
@@ -764,7 +766,11 @@ Object.values(PRODUCT_PAGES).forEach((p) => {
 
 const TINTS = ["--t1", "--t2", "--t3", "--t4", "--t5", "--t6"];
 const $ = (id) => document.getElementById(id);
-const rupees = (n) => (n > 0 ? "₹" + n.toLocaleString("en-IN") : "₹ ___");
+// Photos smaller than this (shortest side, in pixels) get a "may print blurry" warning
+const MIN_PHOTO_PX = 800;
+// A price of 0 means "not filled in yet": customers see "Price on request" and can ask on WhatsApp
+const rupees = (n) => (n > 0 ? "₹" + n.toLocaleString("en-IN") : "Price on request");
+const fromRupees = (n) => (n > 0 ? "From " + rupees(n) : "Price on request");
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
 /* ---- Cart (saved in the visitor's browser) ---- */
@@ -805,7 +811,29 @@ const pageLink = (item) => "customize.html?item=" + encodeURIComponent(item);
 const designsFor = (p) => p.designs || PHOTO_ONLY;
 
 // Customer's size (%), stretch (width/height %), move (% of the print box) and rotation (°) for a photo
-const adjTransform = (a) => `translate(${a.x}%, ${a.y}%) rotate(${a.rot}deg) scale(${(a.scale * a.sw) / 10000}, ${(a.scale * a.sh) / 10000})`;
+const adjTransform = (a) => `translate(${a.x}%, ${a.y}%) rotate(${a.rot}deg) scale(${((a.flip ? -1 : 1) * a.scale * a.sw) / 10000}, ${(a.scale * a.sh) / 10000})`;
+
+// Photo looks (Filters tab). Brightness, contrast and saturation (Adjust tab) go on top, 100 = unchanged.
+const PHOTO_FILTERS = {
+  none: { label: "Original", css: "" },
+  bw: { label: "B & W", css: "grayscale(1)" },
+  sepia: { label: "Sepia", css: "sepia(.8)" },
+  warm: { label: "Warm", css: "sepia(.3) saturate(1.3)" },
+  cool: { label: "Cool", css: "saturate(.9) hue-rotate(15deg) brightness(1.05)" },
+  vivid: { label: "Vivid", css: "saturate(1.6) contrast(1.1)" },
+  fade: { label: "Faded", css: "contrast(.85) brightness(1.1) saturate(.7)" },
+};
+const adjFilter = (a) => [PHOTO_FILTERS[a.look].css, a.br !== 100 && `brightness(${a.br}%)`,
+  a.ct !== 100 && `contrast(${a.ct}%)`, a.sat !== 100 && `saturate(${a.sat}%)`].filter(Boolean).join(" ");
+// All of the customer's edits as one inline style for the photo
+const adjStyle = (a) => `transform:${adjTransform(a)}` + (a.clip ? `;clip-path:${a.clip}` : "") +
+  (adjFilter(a) ? `;filter:${adjFilter(a)}` : "") + (a.fit ? `;object-fit:${a.fit}` : "");
+// For the order, e.g. "size 120%, rotated 90°, b & w"
+const adjSummary = (a) => [`size ${a.scale}%`, a.fit === "contain" && "whole photo fitted", a.shape !== "none" && `${PHOTO_SHAPES[a.shape].label.toLowerCase()} shape`,
+  a.sw !== 100 && `width stretched ${a.sw}%`, a.sh !== 100 && `height stretched ${a.sh}%`, a.rot && `rotated ${a.rot}°`, a.flip && "mirrored",
+  a.x && `moved ${Math.abs(a.x)}% ${a.x < 0 ? "left" : "right"}`, a.y && `moved ${Math.abs(a.y)}% ${a.y < 0 ? "up" : "down"}`,
+  a.look !== "none" && `${PHOTO_FILTERS[a.look].label.toLowerCase()} filter`,
+  a.br !== 100 && `brightness ${a.br}%`, a.ct !== 100 && `contrast ${a.ct}%`, a.sat !== 100 && `saturation ${a.sat}%`].filter(Boolean).join(", ");
 
 // Shapes the photo can be cut to. pts(w, h) gives the outline around the centre, in px of the fitted photo (w × h).
 // "fit" shapes use the shorter side so they stay round/square; the others fill the whole photo.
@@ -834,7 +862,7 @@ const PHOTO_SHAPES = {
 };
 
 function printHTML(d, photo, name, adj) {
-  const move = adj ? ` style="transform:${adjTransform(adj)}${adj.clip ? `;clip-path:${adj.clip}` : ""}"` : "";
+  const move = adj ? ` style="${adjStyle(adj)}"` : "";
   return `<div class="print"><div class="mp mp-${esc(d.layout)}" style="background:${esc(d.bg)};color:${esc(d.fg)}">
       ${d.title ? `<span class="mp-title">${esc(d.title)}</span>` : ""}
       <span class="mp-photo">${photo ? `<img src="${esc(photo)}" alt=""${move}>` : PHOTO_ICON}</span>
@@ -852,7 +880,7 @@ function printsHTML(prints, d) {
 
 function mockupHTML(p, d, photo, name, accent) {
   // "Your Name" is only a hint on an empty design; once there's a photo, show just the customer's own text
-  const pr = p.prints ? printsHTML(p.prints, d) : printHTML(d, photo, name || (photo ? "" : p.sample ?? "Your Name"));
+  const pr = p.prints ? printsHTML(p.prints, d) : printHTML(d, photo, name || (photo ? "" : p.sample ?? "Your Name"), p.adj);
   // Real product photo with the design placed on its printable area (box = left, top, width, height in %)
   if (p.photo) {
     const [l, t, w, h] = p.photo.box;
@@ -920,7 +948,7 @@ function productCard(p, i) {
         <h3>${esc(p.name)}</h3>
         ${p.note ? `<p>${esc(p.note)}</p>` : ""}
         <div class="card-foot">
-          <span class="price">From ${rupees(p.price)}</span>
+          <span class="price">${fromRupees(p.price)}</span>
           <span class="btn-small">Personalise</span>
         </div>
       </div>
@@ -996,7 +1024,7 @@ function setupProductPage() {
 
     // Size options
     $("size-grid").innerHTML = opt.sizes.map((s, i) =>
-      `<button type="button" class="size-opt ${i === state.size ? "active" : ""}" data-size="${i}" aria-pressed="${i === state.size}"><b>${s.label}</b><small>${rupees(s.price)}</small></button>`
+      `<button type="button" class="size-opt ${i === state.size ? "active" : ""}" data-size="${i}" aria-pressed="${i === state.size}"><b>${s.label}</b>${s.price > 0 ? `<small>${rupees(s.price)}</small>` : ""}</button>`
     ).join("");
 
     $("price").textContent = rupees(size.price * state.qty);
@@ -1083,7 +1111,7 @@ I will send my photo here.`;
   $("pin-check").addEventListener("click", () => {
     const pin = $("pin").value.trim();
     $("pin-result").textContent = /^[1-9][0-9]{5}$/.test(pin)
-      ? "✓ We deliver to " + pin + ". [Add your delivery time]"
+      ? "✓ We deliver to " + pin + "."
       : "Please enter a valid 6-digit pincode.";
     $("pin-result").style.color = /^[1-9][0-9]{5}$/.test(pin) ? "var(--teal)" : "#7A2410";
   });
@@ -1097,7 +1125,7 @@ I will send my photo here.`;
 /* ---- Product details (highlights, specs, size chart, bulk prices, care, FAQs) ---- */
 // "How to order" steps for products that don't list their own
 function defaultSteps(p) {
-  const what = p.designs === POLO_DESIGNS ? "logo" : "photo";
+  const what = p.logo ? "logo" : "photo";
   const step2 = p.photoOptional
     ? { title: `Add your ${(p.textLabel || "name").toLowerCase()}`, text: "Type it in the designer — the preview updates instantly. Add a photo too if the design has one." }
     : { title: `Upload your ${what} & add a name`, text: `Upload a clear ${what} and add a name or message — the preview updates instantly.` };
@@ -1113,13 +1141,22 @@ function defaultSteps(p) {
   ];
 }
 
+// Text in [brackets] is a note for you to fill in: customers never see it.
+// A spec that is only a [note] is hidden; a [note] inside other text is removed.
+const dropNotes = (s) => {
+  const t = String(s).replace(/\s*\[[^\]]*\]\s*(—\s*)?/g, " ").trim();
+  return t.charAt(0).toUpperCase() + t.slice(1);
+};
+
 function renderDetails(p) {
   const x = { steps: defaultSteps(p), stepsNote: "Need help with your design? Message us on WhatsApp and we'll help you create it.", ...(p.details || {}) };
+  if (x.specs) x.specs = x.specs.filter(([, v]) => dropNotes(v));
+  if (x.sizeChart && x.sizeChart.note) x.sizeChart = { ...x.sizeChart, note: dropNotes(x.sizeChart.note) };
   const block = (title, body) => `<div class="info-card"><h3>${esc(title)}</h3>${body}</div>`;
   const parts = [];
   if (x.highlights) {
     parts.push(`<div class="feature-grid">${x.highlights.map((h, i) =>
-      `<div class="feature"><span class="feature-num">${i + 1}</span><h3>${esc(h.title)}</h3><p>${esc(h.text)}</p></div>`
+      `<div class="feature"><span class="feature-num">${i + 1}</span><h3>${esc(h.title)}</h3><p>${esc(dropNotes(h.text))}</p></div>`
     ).join("")}</div>`);
   }
   if (x.steps) {
@@ -1139,7 +1176,7 @@ function renderDetails(p) {
       </table></div>${s.note ? `<p class="small-note">${esc(s.note)}</p>` : ""}`));
   }
   if (x.bulk) {
-    cards.push(block("Bulk pricing", x.bulk.map((b) => `<div class="spec"><span>${esc(b.qty)}</span><b>${rupees(b.price)} / piece</b></div>`).join("") +
+    cards.push(block("Bulk pricing", x.bulk.map((b) => `<div class="spec"><span>${esc(b.qty)}</span><b>${b.price > 0 ? rupees(b.price) + " / piece" : "Ask for a quote"}</b></div>`).join("") +
       `<p class="small-note">Ordering for a team, school, event or business? <a class="wa-link" data-msg="Hi MG Print, I want a bulk quote for ${esc(p.title.toLowerCase())}." href="#">Get a bulk quote on WhatsApp</a></p>`));
   }
   if (x.brands) {
@@ -1267,20 +1304,19 @@ function setupDesignPage() {
   };
   // T-shirts & hoodies: each print position (front, back, chest, sleeve) keeps its own photo, text and placement.
   // state.photo / name / adj always hold the position being edited; the others wait in state.sides.
-  const newAdj = () => ({ scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, shape: "none", clip: "" });
+  // The customer's photo edits (every product). fit "" = fill the print area, "contain" = show the whole photo.
+  const newAdj = () => ({ scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, flip: false, shape: "none", clip: "", fit: "", look: "none", br: 100, ct: 100, sat: 100 });
   const placeName = (k) => PRINT_PLACES[k].label;
-  if (p.sides) Object.assign(state, { side: "front", adj: newAdj(), sides: {} });
+  const what = p.logo ? "logo" : "photo";
+  Object.assign(state, { adj: newAdj(), editing: false, tab: "crop" });
+  if (p.sides) Object.assign(state, { side: p.startSide || "front", sides: {} });
   const keepSide = () => { state.sides[state.side] = { photo: state.photo, photoName: state.photoName, name: state.name, adj: { ...state.adj } }; };
   const sideUsed = (k) => { const s = state.sides[k]; return !!s && (!!s.photo || !!s.name.trim()); };
   const usedSides = () => { keepSide(); return Object.keys(PRINT_PLACES).filter(sideUsed); };
   // e.g. "Front: photo riya.jpg (size 120%, moved 5% left), text "Riya""
   function sideLine(k) {
     const s = state.sides[k];
-    const a = s.adj;
-    const how = [`size ${a.scale}%`, a.shape !== "none" && `${PHOTO_SHAPES[a.shape].label.toLowerCase()} shape`,
-      a.sw !== 100 && `width stretched ${a.sw}%`, a.sh !== 100 && `height stretched ${a.sh}%`, a.rot && `rotated ${a.rot}°`,
-      a.x && `moved ${Math.abs(a.x)}% ${a.x < 0 ? "left" : "right"}`, a.y && `moved ${Math.abs(a.y)}% ${a.y < 0 ? "up" : "down"}`].filter(Boolean).join(", ");
-    return `${placeName(k)}: ` + [s.photo && `photo ${s.photoName} (${how})`, s.name.trim() && `text "${s.name.trim()}"`].filter(Boolean).join(", ");
+    return `${placeName(k)}: ` + [s.photo && `photo ${s.photoName} (${adjSummary(s.adj)})`, s.name.trim() && `text "${s.name.trim()}"`].filter(Boolean).join(", ");
   }
   const askedStyle = Number(new URLSearchParams(location.search).get("style"));
   if (groups[askedStyle]) state.type = p.types.findIndex((t) => t.group === groups[askedStyle]);
@@ -1296,7 +1332,7 @@ function setupDesignPage() {
   $("about-text").textContent = p.about;
   $("wa-float").dataset.msg = `Hi MG Print, I have a question about ${p.title.toLowerCase()}.`;
   $("d-type-label").textContent = "1. " + p.typeLabel;
-  $("d-photo-label").innerHTML = `2. Upload your ${p.designs === POLO_DESIGNS ? "logo" : "photo"}` +(p.photoOptional ? " <span>(optional)</span>" : "");
+  $("d-photo-label").innerHTML = `2. Upload your ${what}` +(p.photoOptional ? " <span>(optional)</span>" : "");
   $("d-text-label").innerHTML = `3. ${esc(p.textLabel || "Add a name or message")}` + (p.photoOptional ? "" : " <span>(optional)</span>");
   $("d-text").placeholder = p.placeholder || "e.g. Riya";
   if (p.extra) {
@@ -1323,7 +1359,7 @@ function setupDesignPage() {
 
   const inline = !!phone || !!p.direct;
   if (p.direct && !p.phones) {
-    $("design-steps").innerHTML = [p.typeLabel, `Upload ${p.designs === POLO_DESIGNS ? "logo" : "photo"}`, "Buy"]
+    $("design-steps").innerHTML = [p.typeLabel, `Upload ${what}`, "Buy"]
       .map((s, i) => `<li><b>${i + 1}</b> ${esc(s)}</li>`).join("");
   }
 
@@ -1346,7 +1382,7 @@ function setupDesignPage() {
           <h3>${esc(d.name)}</h3>
           <p>${esc(d.tag)}</p>
           <div class="card-foot">
-            <span class="price">From ${rupees(fromPrice)}</span>
+            <span class="price">${fromRupees(fromPrice)}</span>
             <button type="button" class="btn-small" data-design="${i}">Start design</button>
           </div>
         </div>
@@ -1357,7 +1393,7 @@ function setupDesignPage() {
   function renderDesigner() {
     const d = designs[state.design];
     const type = p.types[state.type];
-    $("d-mockup").innerHTML = mockupHTML(shown(), d, state.photo || p.samplePhoto, state.name, accentFor(d));
+    $("d-mockup").innerHTML = mockupHTML({ ...shown(), adj: state.photo && !p.sides ? state.adj : null }, d, state.photo || p.samplePhoto, state.name, accentFor(d));
     $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device"
       : p.samplePhoto ? "Showing a sample photo — upload yours to see it on your product" : "Upload your photo to see it on your product";
     $("d-tag").textContent = d.tag;
@@ -1368,22 +1404,26 @@ function setupDesignPage() {
     $("d-groups").innerHTML = groups.length < 2 ? "" : groups.map((g) =>
       `<button type="button" class="chip ${g === group ? "active" : ""}" data-group="${esc(g)}" aria-pressed="${g === group}">${esc(g)}</button>`).join("");
     $("d-types").innerHTML = p.types.map((t, i) => groups.length > 1 && t.group !== group ? "" :
-      `<button type="button" class="size-opt ${i === state.type ? "active" : ""}" data-type="${i}" aria-pressed="${i === state.type}"><b>${esc(t.label)}</b><small>${t.note ? esc(t.note) + " · " : ""}${rupees(t.price)}</small></button>`
+      `<button type="button" class="size-opt ${i === state.type ? "active" : ""}" data-type="${i}" aria-pressed="${i === state.type}"><b>${esc(t.label)}</b><small>${[t.note && esc(t.note), t.price > 0 && rupees(t.price)].filter(Boolean).join(" · ")}</small></button>`
     ).join("");
     const colors = colorList();
     $("d-colors").hidden = !colors.length;
     $("d-colors").innerHTML = colors.length ? `<span class="option-label">${esc(colorLabel())}: <b>${esc(colorOf().name)}</b></span>
       <div class="swatches">${colors.map((c, i) => `<button type="button" class="swatch ${i === state.color ? "active" : ""}" data-color="${i}" style="--sw:${esc(c.hex)}" aria-label="${esc(c.name)}" aria-pressed="${i === state.color}" title="${esc(c.name)}"></button>`).join("")}</div>` : "";
     $("d-price").textContent = rupees(type.price * state.qty);
+    $("d-price").classList.toggle("on-request", !(type.price > 0));
+    $("d-price-note").textContent = type.price > 0 ? "Inclusive of all taxes" : "Tap Buy now and we'll send you the price on WhatsApp";
     // Optional MRP: add "mrp" to a type to show the old price crossed out and the % off
     const off = type.mrp > type.price && type.price > 0 ? Math.round((1 - type.price / type.mrp) * 100) : 0;
     $("d-mrp").hidden = !off;
     $("d-mrp").innerHTML = off ? `<s>${rupees(type.mrp * state.qty)}</s> <b>${off}% off</b>` : "";
     $("d-qty").textContent = state.qty;
     if (p.sides) renderSides();
+    renderEditor();
+    refresh3D();
   }
 
-  // Print position buttons, the photo controls, and the photo's size, position and rotation on the preview
+  // Print position buttons (T-shirts, polos & hoodies)
   function renderSides() {
     keepSide();
     const where = placeName(state.side).toLowerCase();
@@ -1391,27 +1431,65 @@ function setupDesignPage() {
     $("d-sides").innerHTML = Object.keys(PRINT_PLACES).map((k) =>
       `<button type="button" class="chip ${k === state.side ? "active" : ""}" data-side="${k}" aria-pressed="${k === state.side}">${placeName(k)}${sideUsed(k) ? " ✓" : ""}</button>`
     ).join("");
-    $("d-photo-label").innerHTML = `2. Upload your photo <span>(${where})</span>`;
-    $("d-text-label").innerHTML = `3. Add a name or message <span>(${where}, optional)</span>`;
-    $("d-preview-note").textContent = state.photo ? "Drag the photo to move it · drag a corner to resize · drag an edge to stretch · drag ⟳ to rotate"
-      : `Upload a photo or add text for the ${where}`;
-    $("d-adjust").hidden = !state.photo;
-    $("d-shapes").innerHTML = Object.keys(PHOTO_SHAPES).map((k) =>
-      `<button type="button" class="${k === state.adj.shape ? "active" : ""}" data-shape="${k}" aria-pressed="${k === state.adj.shape}">${PHOTO_SHAPES[k].label}</button>`
-    ).join("");
+    $("d-photo-label").innerHTML = `2. Upload your ${what} <span>(${where})</span>`;
+    $("d-text-label").innerHTML = `3. ${esc(p.textLabel || "Add a name or message")} <span>(${where}, optional)</span>`;
+    $("d-preview-note").textContent = state.photo ? "Live preview · tap another print area to edit it"
+      : `Upload a ${what} or add text for the ${where}`;
     $("d-mockup").classList.add("show-area");
+  }
+
+  // Photo editor under the preview: an "Upload" button before there's a photo, then Crop / Shape / Filters / Adjust tabs
+  let looksFor = null; // the photo the filter thumbnails were drawn with
+  function renderEditor() {
+    const a = state.adj, has = !!state.photo;
+    $("d-preview-upload").hidden = has;
+    $("d-preview-upload-text").textContent = `Upload ${what}` + (p.sides ? ` for the ${placeName(state.side).toLowerCase()}` : "");
+    $("d-edit-open").hidden = !has || state.editing;
+    $("d-adjust").hidden = !has || !state.editing;
+    if (!has) return;
+    if (!p.sides && state.tab === "shape") state.tab = "crop";
+    $("d-tabs").querySelectorAll("[data-tab]").forEach((b) => {
+      b.hidden = b.dataset.tab === "shape" && !p.sides;
+      b.classList.toggle("active", b.dataset.tab === state.tab);
+      b.setAttribute("aria-selected", b.dataset.tab === state.tab);
+    });
+    $("d-adjust").querySelectorAll("[data-pane]").forEach((el) => { el.hidden = el.dataset.pane !== state.tab; });
+    $("d-tip").textContent = p.sides ? "Drag the photo to move it · drag a corner to resize · drag an edge to stretch · drag ⟳ to rotate"
+      : "Drag the photo to move it · scroll or pinch to zoom";
+    $("d-fit").hidden = !!p.sides;
+    $("d-fit").querySelectorAll("[data-fit]").forEach((b) => { b.classList.toggle("active", b.dataset.fit === a.fit); b.setAttribute("aria-pressed", b.dataset.fit === a.fit); });
+    $("d-shapes").innerHTML = Object.keys(PHOTO_SHAPES).map((k) =>
+      `<button type="button" class="${k === a.shape ? "active" : ""}" data-shape="${k}" aria-pressed="${k === a.shape}">${PHOTO_SHAPES[k].label}</button>`
+    ).join("");
+    if (looksFor !== state.photo) {
+      looksFor = state.photo;
+      $("d-looks").innerHTML = Object.keys(PHOTO_FILTERS).map((k) =>
+        `<button type="button" class="look" data-look="${k}"><img src="${esc(state.photo)}" alt="" style="filter:${PHOTO_FILTERS[k].css || "none"}"><span>${PHOTO_FILTERS[k].label}</span></button>`
+      ).join("");
+    }
+    $("d-looks").querySelectorAll("[data-look]").forEach((b) => { b.classList.toggle("active", b.dataset.look === a.look); b.setAttribute("aria-pressed", b.dataset.look === a.look); });
     applyAdjust();
   }
 
-  // Puts the customer's size, move and rotation on the photo, with a frame of mouse handles around it
+  // Puts the customer's edits on the photo. T-shirts etc. also get a frame of mouse handles around it.
   function applyAdjust() {
     const a = state.adj;
+    $("d-adj-info").textContent = `Zoom ${a.scale}% · Rotation ${a.rot}°` + (p.sides ? ` · Width ${a.sw}% · Height ${a.sh}%` : "");
+    $("d-adjust").querySelectorAll("[data-adj]").forEach((i) => {
+      i.value = a[i.dataset.adj];
+      const out = i.parentElement.querySelector(".val");
+      if (out) out.textContent = a[i.dataset.adj] + "%";
+    });
+    if (!p.sides) {
+      const img = state.photo && $("d-mockup").querySelector(".mp-photo img");
+      $("d-mockup").classList.toggle("can-pan", !!img);
+      if (img) img.style.cssText = adjStyle(a);
+      refresh3D();
+      return;
+    }
     const box = $("d-mockup").querySelector(".garment-print.active .print");
     const img = box && box.querySelector(".mp-photo img");
     $("d-mockup").classList.toggle("can-drag", !!img);
-    $("d-adj-info").textContent = `Size ${a.scale}% · Width ${a.sw}% · Height ${a.sh}% · Rotation ${a.rot}°`;
-    $("d-stretch-w").value = a.sw;
-    $("d-stretch-h").value = a.sh;
     if (!img) return;
     let frame = box.querySelector(".sel-frame");
     if (!frame) {
@@ -1436,8 +1514,7 @@ function setupDesignPage() {
       a.clip = `polygon(${pts.map(([x, y]) => `${(50 + (x / r.width) * 100).toFixed(2)}% ${(50 + (y / r.height) * 100).toFixed(2)}%`).join(", ")})`;
       if (shape.fit) { fw = (2 * s) / r.width; fh = (2 * s) / r.height; }
     }
-    img.style.transform = adjTransform(a);
-    img.style.clipPath = a.clip;
+    img.style.cssText = adjStyle(a);
     Object.assign(frame.style, {
       left: `calc(50% + ${a.x}%)`, top: `calc(50% + ${a.y}%)`,
       width: (fw * a.scale * a.sw) / 100 + "%", height: (fh * a.scale * a.sh) / 100 + "%",
@@ -1445,19 +1522,64 @@ function setupDesignPage() {
     });
   }
   const clampMove = (n) => Math.max(-800, Math.min(800, Math.round(n)));
+  const clampScale = (n) => Math.max(10, Math.min(400, Math.round(n)));
+  const clampStretch = (n) => Math.max(20, Math.min(400, Math.round(n)));
 
   function showUpload() {
     const side = p.sides ? ` for the ${placeName(state.side).toLowerCase()}` : "";
     $("d-upload").classList.toggle("done", !!state.photo);
-    $("d-upload-title").textContent = state.photo ? state.photoName + " added ✓" : "Tap to upload photo" + side;
+    $("d-upload-title").textContent = state.photo ? state.photoName + " added ✓" : `Tap to upload ${what}` + side;
     $("d-upload-sub").textContent = state.photo ? "Tap to change photo" : "JPG or PNG, high resolution recommended";
+    // Small photos print blurry: warn before the customer orders
+    const small = state.photo && state.photoSize && Math.min(...state.photoSize) < MIN_PHOTO_PX;
+    $("d-photo-warn").hidden = !small;
+    if (small) $("d-photo-warn").textContent = `⚠ This ${what} is small (${state.photoSize.join(" × ")} px) and may print blurry. ` +
+      "For a sharp print, please upload a bigger, original photo (not a screenshot or a WhatsApp-forwarded image).";
   }
+
+  // 3D view: the print on the 2D preview is copied onto a 3D model of the product (not for T-shirts, polos & hoodies)
+  let viewer = null, view3d = false, redraw = 0;
+  $("d-view").hidden = !!p.sides;
+  function refresh3D() {
+    if (!view3d || !viewer || redraw) return;
+    redraw = requestAnimationFrame(() => {
+      redraw = 0;
+      const THREE = window.THREE;
+      const print = $("d-mockup").querySelector(".print");
+      if (!print) return;
+      const img = print.querySelector(".mp-photo img");
+      if (img && !img.complete) img.addEventListener("load", refresh3D, { once: true });
+      const r = print.getBoundingClientRect();
+      const tex = new THREE.CanvasTexture(drawPrintCanvas(print, state.photo ? state.adj : null));
+      tex.encoding = THREE.sRGBEncoding;
+      tex.anisotropy = 4;
+      const c = colorOf();
+      viewer.show(build3D(THREE, p.shape, r.width / (r.height || 1), tex, c && c.hex));
+    });
+  }
+  $("d-view").addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-view]");
+    if (!b) return;
+    view3d = b.dataset.view === "3d";
+    $("d-view").querySelectorAll("[data-view]").forEach((x) => { x.classList.toggle("active", x === b); x.setAttribute("aria-pressed", x === b); });
+    $("d-3d").hidden = !view3d;
+    if (!view3d) { if (viewer) viewer.stop(); return; }
+    try {
+      const THREE = await loadThree();
+      if (!viewer) viewer = makeViewer(THREE, $("d-3d-canvas"));
+      viewer.start();
+      refresh3D();
+    } catch (err) {
+      $("d-3d-hint").textContent = "Sorry, the 3D view could not load. Please check your internet connection.";
+    }
+  });
+  $("d-3d-reset").addEventListener("click", () => { if (viewer) viewer.reset(); });
 
   function flipTo(side) {
     keepSide();
     state.side = side;
     const s = state.sides[side] || { photo: null, photoName: "", name: "", adj: newAdj() };
-    Object.assign(state, { photo: s.photo, photoName: s.photoName, name: s.name, adj: { ...s.adj } });
+    Object.assign(state, { photo: s.photo, photoName: s.photoName, photoSize: null, name: s.name, adj: { ...s.adj } });
     $("d-text").value = state.name;
     showUpload();
     renderDesigner();
@@ -1544,9 +1666,11 @@ function setupDesignPage() {
         renderDesigner();
         return;
       }
-      state.photo = reader.result;
-      state.photoName = file.name;
-      if (p.sides) state.adj = newAdj();
+      // A new photo opens the editor on the Crop tab
+      Object.assign(state, { photo: reader.result, photoName: file.name, photoSize: null, adj: newAdj(), editing: true, tab: "crop" });
+      const probe = new Image();
+      probe.onload = () => { if (state.photo === probe.src) { state.photoSize = [probe.naturalWidth, probe.naturalHeight]; showUpload(); } };
+      probe.src = reader.result;
       if (designs.length > 1) state.design = 1; // nameplates & polos: switch to the photo/logo layout
       showUpload();
       $("d-alert").hidden = true;
@@ -1556,36 +1680,93 @@ function setupDesignPage() {
     e.target.value = ""; // lets the same file be chosen again later
   });
 
+  // Photo editor buttons: tabs, rotate, flip, fit/fill, shapes, filters, reset, remove, apply
+  $("d-adjust").addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const a = state.adj, act = b.dataset.act;
+    if (b.dataset.tab) state.tab = b.dataset.tab;
+    else if (b.dataset.shape) a.shape = b.dataset.shape;
+    else if (b.dataset.look) a.look = b.dataset.look;
+    else if (b.dataset.fit !== undefined) a.fit = b.dataset.fit;
+    else if (act === "rot-l" || act === "rot-r") a.rot = ((a.rot + (act === "rot-l" ? -90 : 90) + 540) % 360) - 180;
+    else if (act === "flip") a.flip = !a.flip;
+    else if (act === "center") { a.x = 0; a.y = 0; }
+    else if (act === "unstretch") { a.sw = 100; a.sh = 100; }
+    else if (act === "colours") Object.assign(a, { look: "none", br: 100, ct: 100, sat: 100 });
+    else if (act === "reset") state.adj = newAdj();
+    else if (act === "done") state.editing = false;
+    else if (act === "remove") {
+      Object.assign(state, { photo: null, photoName: "", adj: newAdj(), editing: false });
+      showUpload();
+      renderDesigner();
+      return;
+    }
+    renderEditor();
+  });
+  // Sliders (zoom, stretch, brightness…) update the photo without re-drawing the panel, so the slider stays grabbed
+  $("d-adjust").addEventListener("input", (e) => {
+    const k = e.target.dataset.adj;
+    if (!k) return;
+    state.adj[k] = Number(e.target.value);
+    applyAdjust();
+  });
+  $("d-edit-open").addEventListener("click", () => { state.editing = true; renderEditor(); });
+
+  if (!p.sides) {
+    // Drag the photo to move it inside the print area; mouse wheel or two-finger pinch zooms
+    const mock = $("d-mockup");
+    const fingers = new Map();
+    let pan = null;
+    const startPan = (img) => {
+      const r = img.parentElement.getBoundingClientRect();
+      const pts = [...fingers.values()];
+      pan = { w: r.width || 1, h: r.height || 1, start: { ...state.adj }, from: { ...pts[0] },
+        dist: pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1 : 0 };
+    };
+    mock.addEventListener("pointerdown", (e) => {
+      const img = state.photo && e.target.closest(".mp-photo img");
+      if (!img) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      startPan(img);
+      mock.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+    mock.addEventListener("pointermove", (e) => {
+      if (!pan || !fingers.has(e.pointerId)) return;
+      fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      const pts = [...fingers.values()], a = state.adj;
+      if (pts.length > 1 && pan.dist) a.scale = clampScale((pan.start.scale * Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y)) / pan.dist);
+      else {
+        a.x = clampMove(pan.start.x + ((pts[0].x - pan.from.x) / pan.w) * 100);
+        a.y = clampMove(pan.start.y + ((pts[0].y - pan.from.y) / pan.h) * 100);
+      }
+      applyAdjust();
+    });
+    const endPan = (e) => {
+      fingers.delete(e.pointerId);
+      const img = mock.querySelector(".mp-photo img");
+      if (fingers.size && img) startPan(img); else pan = null; // one finger left after a pinch: carry on moving
+    };
+    mock.addEventListener("pointerup", endPan);
+    mock.addEventListener("pointercancel", endPan);
+    mock.addEventListener("wheel", (e) => {
+      if (!state.photo || !e.target.closest(".mp-photo")) return;
+      e.preventDefault();
+      state.adj.scale = clampScale(state.adj.scale - Math.sign(e.deltaY) * 5);
+      applyAdjust();
+    }, { passive: false });
+  }
+
   if (p.sides) {
     $("d-sides").addEventListener("click", (e) => {
       const b = e.target.closest("[data-side]");
       if (b && b.dataset.side !== state.side) flipTo(b.dataset.side);
     });
-    $("d-adjust").addEventListener("click", (e) => {
-      const b = e.target.closest("button");
-      if (!b) return;
-      const a = state.adj;
-      if (b.dataset.shape) a.shape = b.dataset.shape;
-      else if (b.id === "d-center") { a.x = 0; a.y = 0; }
-      else if (b.id === "d-unstretch") { a.sw = 100; a.sh = 100; }
-      else if (b.id === "d-reset") state.adj = newAdj();
-      else if (b.id === "d-remove") {
-        Object.assign(state, { photo: null, photoName: "", adj: newAdj() });
-        showUpload();
-        renderDesigner();
-        return;
-      }
-      renderSides();
-    });
-    // Width / height sliders stretch the photo without re-drawing the panel (keeps the slider grabbed)
-    const clampStretch = (n) => Math.max(20, Math.min(400, Math.round(n)));
-    $("d-stretch-w").addEventListener("input", (e) => { state.adj.sw = clampStretch(e.target.value); applyAdjust(); });
-    $("d-stretch-h").addEventListener("input", (e) => { state.adj.sh = clampStretch(e.target.value); applyAdjust(); });
 
     // Mouse (or finger) on the preview: drag the photo to move it, a corner to resize, an edge to stretch, ⟳ to rotate.
     // Clicking another print on the garment selects it. The mouse wheel over the photo also resizes.
     const mock = $("d-mockup");
-    const clampScale = (n) => Math.max(10, Math.min(400, Math.round(n)));
     let drag = null;
     mock.addEventListener("pointerdown", (e) => {
       const print = e.target.closest(".garment-print");
@@ -1655,7 +1836,7 @@ function setupDesignPage() {
       price: type.price,
       qty: state.qty,
       caption: p.sides ? "" : state.name,
-      details: p.sides ? usedSides().map(sideLine).join(" | ") : state.extra,
+      details: p.sides ? usedSides().map(sideLine).join(" | ") : [state.extra, state.photo && `Photo: ${adjSummary(state.adj)}`].filter(Boolean).join(" | "),
       photoName: p.sides ? usedSides().map((k) => state.sides[k].photoName).filter(Boolean).join(", ") : state.photoName,
     });
     saveCart(cart);
@@ -1680,7 +1861,7 @@ function setupDesignPage() {
     } else {
       lines.push(`Text: ${state.name || "(none)"}`);
       if (p.extra) lines.push(`${p.extra.label}: ${state.extra || "(none)"}`);
-      if (state.photo) lines.push("I will send my photo here.");
+      if (state.photo) lines.push(`Photo edits: ${adjSummary(state.adj)}`, "I will send my photo here.");
     }
     window.open("https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
   });
@@ -1695,7 +1876,14 @@ function setupDesignPage() {
   // No design gallery: show the designer right on the product page
   if (inline) {
     $("gallery").hidden = true;
-    (phone ? $("phone-picker") : $("product-switch")).after(dialog);
+    // Like a shop product page: designer straight under the breadcrumb, with the title and intro in its right column
+    if (phone) $("phone-picker").after(dialog);
+    else {
+      document.querySelector(".breadcrumb").after(dialog);
+      document.querySelector(".listing-head").style.display = "none";
+      $("d-intro").textContent = p.intro;
+      $("d-intro").hidden = false;
+    }
     dialog.classList.add("designer-inline");
     renderDesigner();
     dialog.show();
@@ -1705,11 +1893,258 @@ function setupDesignPage() {
   renderGallery();
 }
 
+/* ---- Search (homepage): opens the product page that best matches the words typed ---- */
+function setupSearch() {
+  const form = $("search");
+  if (!form) return;
+  const norm = (s) => s.toLowerCase().replace(/[-\s]+/g, " ");
+  form.addEventListener("submit", (e) => {
+    e.preventDefault();
+    const words = norm($("q").value).split(" ").filter((w) => w.length > 1).map((w) => w.replace(/(es|s)$/, ""));
+    if (!words.length) return;
+    let best = null, bestScore = 0;
+    Object.entries(PRODUCT_PAGES).forEach(([key, p]) => {
+      const text = norm(`${key} ${p.name} ${p.title}`);
+      const flat = text.replace(/ /g, "");
+      const score = words.filter((w) => text.includes(w) || flat.includes(w)).length;
+      if (score > bestScore) { best = key; bestScore = score; }
+    });
+    if (best) location.href = pageLink(best);
+    else if (confirm(`We couldn't find "${$("q").value.trim()}" on the website. Ask us about it on WhatsApp?`))
+      window.open("https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(`Hi MG Print, do you make ${$("q").value.trim()}?`), "_blank", "noopener");
+  });
+}
+
+/* ---- Cart page: change quantities, remove items, and send the whole order on WhatsApp ---- */
+function setupCartPage() {
+  const list = $("cart-list");
+  if (!list) return;
+  function render() {
+    const cart = getCart();
+    $("cart-empty").hidden = cart.length > 0;
+    $("cart-summary").hidden = !cart.length;
+    list.innerHTML = cart.map((it, i) => `<li class="cart-item">
+        <div class="cart-info">
+          <h3>${esc(it.product)}</h3>
+          <p>${esc([it.type, it.colour].filter(Boolean).join(" · "))}</p>
+          ${it.caption ? `<p>Text: “${esc(it.caption)}”</p>` : ""}
+          ${it.photoName ? `<p>Photo: ${esc(it.photoName)}</p>` : ""}
+          ${it.details ? `<p class="cart-details">${esc(it.details)}</p>` : ""}
+        </div>
+        <div class="cart-side">
+          <b>${rupees(it.price * it.qty)}</b>
+          <div class="qty">
+            <button type="button" data-i="${i}" data-step="-1" aria-label="Decrease quantity">−</button>
+            <span>${it.qty}</span>
+            <button type="button" data-i="${i}" data-step="1" aria-label="Increase quantity">+</button>
+          </div>
+          <button type="button" class="cart-remove" data-remove="${i}">Remove</button>
+        </div>
+      </li>`).join("");
+    const total = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
+    const allPriced = cart.every((it) => it.price > 0);
+    $("cart-total").textContent = allPriced ? rupees(total) : total > 0 ? `${rupees(total)} + items priced on request` : "We'll send you the price on WhatsApp";
+  }
+  list.addEventListener("click", (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    const cart = getCart();
+    if (b.dataset.remove !== undefined) cart.splice(Number(b.dataset.remove), 1);
+    else if (b.dataset.step) {
+      const it = cart[Number(b.dataset.i)];
+      it.qty = Math.max(1, Math.min(99, it.qty + Number(b.dataset.step)));
+    }
+    saveCart(cart);
+    render();
+  });
+  $("cart-clear").addEventListener("click", () => {
+    if (!confirm("Remove everything from your cart?")) return;
+    saveCart([]);
+    render();
+  });
+  $("cart-order").addEventListener("click", () => {
+    const cart = getCart();
+    if (!cart.length) return;
+    const lines = ["Hi MG Print, I want to order:", ""];
+    cart.forEach((it, i) => {
+      lines.push(`${i + 1}. ${it.product} – ${[it.type, it.colour].filter(Boolean).join(", ")} × ${it.qty}` + (it.price > 0 ? ` (${rupees(it.price * it.qty)})` : ""));
+      if (it.caption) lines.push(`   Text: ${it.caption}`);
+      if (it.details) lines.push(`   ${it.details}`);
+      if (it.photoName) lines.push(`   Photo: ${it.photoName}`);
+    });
+    lines.push("", `Total: ${$("cart-total").textContent}`);
+    if (cart.some((it) => it.photoName)) lines.push("I will send my photos here.");
+    window.open("https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
+  });
+  render();
+}
+
+/* ---- 3D view (three.js is loaded only when a customer opens it) ---- */
+let threeLoading = null;
+function loadThree() {
+  threeLoading = threeLoading || new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = "https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js";
+    s.onload = () => resolve(window.THREE);
+    s.onerror = () => { threeLoading = null; reject(new Error("3D viewer could not load")); };
+    document.head.appendChild(s);
+  });
+  return threeLoading;
+}
+
+// Copies the print from the 2D preview (background, photo with the customer's edits, text) onto a canvas
+function drawPrintCanvas(print, adj) {
+  const box = print.getBoundingClientRect();
+  const k = 1024 / Math.max(box.width, box.height, 1);
+  const cv = document.createElement("canvas");
+  cv.width = Math.max(2, Math.round(box.width * k));
+  cv.height = Math.max(2, Math.round(box.height * k));
+  const ctx = cv.getContext("2d");
+  const mp = print.querySelector(".mp");
+  const bg = mp ? getComputedStyle(mp).backgroundColor : "";
+  ctx.fillStyle = !bg || bg === "transparent" || bg === "rgba(0, 0, 0, 0)" ? "#fff" : bg;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  const rel = (el) => { const r = el.getBoundingClientRect(); return { x: (r.left - box.left) * k, y: (r.top - box.top) * k, w: r.width * k, h: r.height * k }; };
+  const img = print.querySelector(".mp-photo img");
+  if (img && img.naturalWidth) {
+    const r = rel(img.parentElement);
+    const a = adj || { scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, flip: false };
+    const s = (getComputedStyle(img).objectFit === "contain" ? Math.min : Math.max)(r.w / img.naturalWidth, r.h / img.naturalHeight);
+    const radius = getComputedStyle(img.parentElement).borderTopLeftRadius;
+    const round = radius.endsWith("%") ? parseFloat(radius) >= 50 : parseFloat(radius) * k >= Math.min(r.w, r.h) / 2 - 1;
+    ctx.save();
+    ctx.beginPath();
+    if (round) ctx.ellipse(r.x + r.w / 2, r.y + r.h / 2, r.w / 2, r.h / 2, 0, 0, 2 * Math.PI);
+    else ctx.rect(r.x, r.y, r.w, r.h);
+    ctx.clip();
+    ctx.translate(r.x + r.w / 2 + (a.x / 100) * r.w, r.y + r.h / 2 + (a.y / 100) * r.h);
+    ctx.rotate((a.rot * Math.PI) / 180);
+    ctx.scale(((a.flip ? -1 : 1) * a.scale * a.sw) / 10000, (a.scale * a.sh) / 10000);
+    ctx.filter = (adj && adjFilter(adj)) || "none";
+    ctx.drawImage(img, (-img.naturalWidth * s) / 2, (-img.naturalHeight * s) / 2, img.naturalWidth * s, img.naturalHeight * s);
+    ctx.restore();
+  }
+  print.querySelectorAll(".mp-title, .mp-name").forEach((el) => {
+    const cs = getComputedStyle(el);
+    let text = el.textContent.trim();
+    if (!text || cs.display === "none") return;
+    if (cs.textTransform === "uppercase") text = text.toUpperCase();
+    const r = rel(el);
+    ctx.fillStyle = cs.color;
+    ctx.font = `${cs.fontStyle} ${cs.fontWeight} ${parseFloat(cs.fontSize) * k}px ${cs.fontFamily}`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, r.x + r.w / 2, r.y + r.h / 2, r.w);
+  });
+  return cv;
+}
+
+// A simple 3D model of the product with the print on it. kind = the product's shape, aspect = print width / height.
+function build3D(THREE, kind, aspect, tex, color) {
+  const g = new THREE.Group();
+  const mat = (c, extra) => new THREE.MeshStandardMaterial({ color: c, roughness: 0.4, ...extra });
+  const white = mat(0xffffff);
+  const accent = mat(color || 0xffffff);
+  const printMat = new THREE.MeshStandardMaterial({ map: tex, roughness: 0.4 });
+  const add = (geo, m, x = 0, y = 0, z = 0) => { const mesh = new THREE.Mesh(geo, m); mesh.position.set(x, y, z); g.add(mesh); return mesh; };
+  // Print wrapped round a cylinder, centred at the front
+  const wrap = (r, ph, maxTurn, y = 0, m = printMat) => {
+    const len = Math.min((aspect * ph) / r, maxTurn);
+    return add(new THREE.CylinderGeometry(r * 1.004, r * 1.004, ph, 96, 1, true, -len / 2, len), m, 0, y);
+  };
+  if (kind === "mug") {
+    const R = 1, H = 2.3;
+    add(new THREE.CylinderGeometry(R, R, H, 96, 1, true), white);
+    add(new THREE.CylinderGeometry(R * 0.94, R * 0.94, H, 96, 1, true), mat(color || 0xffffff, { side: THREE.BackSide }));
+    add(new THREE.RingGeometry(R * 0.94, R, 96), white, 0, H / 2).rotation.x = -Math.PI / 2;
+    add(new THREE.CircleGeometry(R * 0.94, 96), accent, 0, -H / 2 + 0.12).rotation.x = -Math.PI / 2;
+    add(new THREE.CircleGeometry(R, 96), white, 0, -H / 2).rotation.x = Math.PI / 2;
+    add(new THREE.TorusGeometry(0.55, 0.13, 20, 48, Math.PI), accent, R - 0.04).rotation.z = -Math.PI / 2;
+    wrap(R, H * 0.82, Math.PI * 0.92);
+  } else if (kind === "bottle") {
+    const R = 0.75, H = 3.3;
+    add(new THREE.CylinderGeometry(R, R, H, 96), white);
+    add(new THREE.CylinderGeometry(0.45, 0.6, 0.55, 64), mat(color || 0x333333), 0, H / 2 + 0.27);
+    wrap(R, H * 0.6, Math.PI * 1.8);
+  } else if (kind === "lamp") {
+    add(new THREE.CylinderGeometry(1.1, 1.1, 2.2, 96, 1, true), mat(0xffffff, { emissive: 0x3a2f1c, side: THREE.DoubleSide }), 0, 0.3);
+    add(new THREE.CylinderGeometry(0.9, 1.1, 0.4, 64), mat(0x8b5a2b), 0, -1);
+    wrap(1.1, 2.2 * 0.85, Math.PI * 1.8, 0.3, new THREE.MeshBasicMaterial({ map: tex }));
+  } else if (kind === "clock") {
+    add(new THREE.CylinderGeometry(1.5, 1.5, 0.16, 96), white).rotation.x = Math.PI / 2;
+    add(new THREE.CircleGeometry(1.42, 96), printMat, 0, 0, 0.081);
+    add(new THREE.BoxGeometry(0.06, 0.75, 0.02), mat(0x222222), 0, 0.3, 0.1);
+    add(new THREE.BoxGeometry(0.05, 1.05, 0.02), mat(0x222222), 0.35, 0.18, 0.12).rotation.z = -1.1;
+  } else {
+    // Flat products: frame, mouse pad, coaster, nameplate, phone case, album, cushion, keychain…
+    const w = aspect >= 1 ? 2.8 : 2.8 * aspect, h = aspect >= 1 ? 2.8 / aspect : 2.8;
+    const depth = { frame: 0.12, mousepad: 0.05, coaster: 0.1, nameplate: 0.1, case: 0.14, album: 0.35, cushion: 0.6, keychain: 0.08 }[kind] || 0.1;
+    const side = mat({ album: 0xf2ede4, frame: 0xe8f1f4, case: 0x2a2a2a }[kind] || 0xffffff);
+    add(new THREE.BoxGeometry(w, h, depth), [side, side, side, side, printMat, white]);
+  }
+  return g;
+}
+
+// Turntable viewer: spins slowly, drag to turn
+function makeViewer(THREE, host) {
+  const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+  renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  host.appendChild(renderer.domElement);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 100);
+  camera.position.set(0, 0.8, 9);
+  camera.lookAt(0, 0, 0);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0xd8cfc4, 0.9));
+  const sun = new THREE.DirectionalLight(0xffffff, 0.7);
+  sun.position.set(3, 4, 6);
+  scene.add(sun);
+  const holder = new THREE.Group();
+  scene.add(holder);
+  let model = null, turn = { x: 0.1, y: 0.35 }, auto = true, drag = null, running = false, w = 0, h = 0;
+  const cv = renderer.domElement;
+  cv.addEventListener("pointerdown", (e) => { drag = { x: e.clientX, y: e.clientY, start: { ...turn } }; auto = false; cv.setPointerCapture(e.pointerId); });
+  cv.addEventListener("pointermove", (e) => {
+    if (!drag) return;
+    turn.y = drag.start.y + (e.clientX - drag.x) * 0.01;
+    turn.x = Math.max(-0.8, Math.min(0.8, drag.start.x + (e.clientY - drag.y) * 0.01));
+  });
+  const end = () => { drag = null; };
+  cv.addEventListener("pointerup", end);
+  cv.addEventListener("pointercancel", end);
+  const dispose = (obj) => obj.traverse((m) => {
+    if (!m.isMesh) return;
+    m.geometry.dispose();
+    [].concat(m.material).forEach((x) => { if (x.map) x.map.dispose(); x.dispose(); });
+  });
+  function frame() {
+    if (!running) return;
+    if (host.clientWidth !== w || host.clientHeight !== h) {
+      w = host.clientWidth; h = host.clientHeight;
+      renderer.setSize(w, h, false);
+      camera.aspect = w / (h || 1);
+      camera.updateProjectionMatrix();
+    }
+    if (auto) turn.y += 0.006;
+    holder.rotation.set(turn.x, turn.y, 0);
+    renderer.render(scene, camera);
+    requestAnimationFrame(frame);
+  }
+  return {
+    show(m) { if (model) { holder.remove(model); dispose(model); } model = m; holder.add(m); },
+    start() { if (!running) { running = true; requestAnimationFrame(frame); } },
+    stop() { running = false; },
+    reset() { turn = { x: 0.1, y: 0.35 }; auto = true; },
+  };
+}
+
 /* ---- Start ---- */
 document.addEventListener("DOMContentLoaded", () => {
   const y = $("year");
   if (y) y.textContent = new Date().getFullYear();
   setupDesignPage();
+  setupCartPage();
+  setupSearch();
   setupWhatsApp();
   updateCartCount();
   renderHome();

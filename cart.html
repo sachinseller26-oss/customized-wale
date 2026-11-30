@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Your Cart – MG Print</title>
+  <meta name="description" content="Your MG Print cart. Send your order to us on WhatsApp.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Cart: items are saved in the visitor's browser. "Order on WhatsApp" sends the whole cart to SETTINGS.whatsapp in script.js. -->
+
+  <header class="site-header">
+    <div class="container header-row" style="justify-content: space-between">
+      <a href="index.html" class="logo">
+        <img class="logo-mark" src="image/logo.jpg" alt="MG Print logo">
+        <span class="logo-text">MG<span> Print</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Account">
+        <a href="#" class="nav-link wa-link" data-msg="Hi MG Print, I want to track my order.">Track order</a>
+        <a href="cart.html" class="nav-link cart-btn" aria-current="page">Cart (<span class="cart-count">0</span>)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container cart-page">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <a href="index.html">Home</a><span aria-hidden="true">/</span>
+      <strong>Cart</strong>
+    </nav>
+    <h1>Your cart</h1>
+
+    <div class="cart-empty" id="cart-empty" hidden>
+      <p>Your cart is empty.</p>
+      <a class="btn btn-primary" href="index.html#bestsellers">Browse products</a>
+    </div>
+
+    <div class="cart-layout">
+      <ul class="cart-list" id="cart-list"></ul>
+
+      <aside class="box cart-summary" id="cart-summary" hidden>
+        <div class="cart-total-row"><span>Total</span><b id="cart-total"></b></div>
+        <button type="button" class="btn btn-primary" id="cart-order">Order on WhatsApp</button>
+        <p class="small-note">We'll confirm your order, price and delivery date on WhatsApp. After sending, please share your photos in the same chat.</p>
+        <button type="button" class="cart-clear" id="cart-clear">Empty cart</button>
+      </aside>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top: 28px; border-top: 0">
+      <span>© <span id="year">2026</span> MG Print</span>
+      <span>Call / WhatsApp 9370467551 · sachinseller26@gmail.com</span>
+    </div>
+  </footer>
+
+  <a class="wa-float wa-link" data-msg="Hi MG Print, I have a question about my order." href="#" aria-label="Chat with us on WhatsApp">
+    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a9 9 0 0 1-13.5 7.8L3 21l1.2-4.5A9 9 0 1 1 21 12z"/></svg>
+  </a>
+
+  <script src="script.js"></script>
+</body>
+</html>
