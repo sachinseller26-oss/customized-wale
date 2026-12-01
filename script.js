@@ -388,7 +388,7 @@ const PRODUCT_PAGES = {
   },
   bottles: {
     name: "Sipper Bottle", title: "Sipper & Travel Bottles", shape: "bottle", typeLabel: "Choose bottle",
-    photo: BOTTLE_WHITE,
+    photo: BOTTLE_WHITE, cover: "image/sipper.jpg", coverFill: true,
     intro: "Sipper bottles and travel mugs printed with your photo and name — perfect for school, office, gym and travel.",
     about: "Durable 750 ml sipper bottles in classic, straw cap, sports cap, flip cap and silver styles, plus a silver travelling mug for tea and coffee on the go. Printed with your photo, name or logo — a useful gift for kids, friends, staff and teams.",
     // group = style button above the designs; each style shows its own bottle photo
@@ -604,7 +604,7 @@ const PRODUCT_PAGES = {
     },
   },
   tshirts: {
-    name: "Photo T-Shirt", title: "T-Shirts", shape: "tshirt", photo: { src: "image/mockups/tshirt.jpg", ar: "600 / 570", box: [34.2, 19.3, 31.7, 40.4] }, typeLabel: "Choose size",
+    name: "Photo T-Shirt", title: "T-Shirts", shape: "tshirt", cover: "image/tshirt.jpg", photo: { src: "image/mockups/tshirt.jpg", ar: "600 / 570", box: [34.2, 19.3, 31.7, 40.4] }, typeLabel: "Choose size",
     colorLabel: "T-shirt colour", colors: GARMENT_COLORS, designs: GARMENT_DESIGNS, sides: true,
     places: {
       front: { photo: [34.2, 19.3, 31.7, 40.4], drawn: [33, 24, 34, 36] },
@@ -662,7 +662,7 @@ const PRODUCT_PAGES = {
     },
   },
   polos: {
-    name: "Polo T-Shirt", title: "Polo T-Shirts", shape: "polo", typeLabel: "Choose size",
+    name: "Polo T-Shirt", title: "Polo T-Shirts", shape: "polo", cover: "image/polo.jpg", typeLabel: "Choose size",
     photo: { src: "image/mockups/polo.jpg", ar: "700 / 780", box: [55, 31.4, 12.9, 11.5] },
     colorLabel: "Polo colour", colors: GARMENT_COLORS, designs: GARMENT_DESIGNS, sides: true, startSide: "lchest", logo: true,
     // Front sits below the button placket
@@ -1518,6 +1518,9 @@ function setupDesignPage() {
     const type = p.types[state.type];
     syncHearts();
     $("d-mockup").innerHTML = mockupHTML({ ...shown(), adj: state.photo && !p.sides ? state.adj : null }, d, state.photo || p.samplePhoto, state.name, accentFor(d));
+    // cover: the real product photo shows until the customer adds a photo or text (types with their own photo skip it)
+    const designed = state.photo || state.name.trim() || (p.sides && usedSides().length);
+    if (p.cover && !type.photo && !designed) $("d-mockup").insertAdjacentHTML("beforeend", `<img class="cover-shot${p.coverFill ? " fill" : ""}" src="${esc(p.cover)}" alt="">`);
     $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device"
       : p.samplePhoto ? "Showing a sample photo — upload yours to see it on your product" : "Upload your photo to see it on your product";
     renderHearts();
