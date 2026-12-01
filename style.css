@@ -884,3 +884,10 @@ h3 { letter-spacing: -0.01em; }
 @media (max-width: 600px) {
   .heart-row { grid-template-columns: repeat(4, 1fr); gap: 10px; }
 }
+
+
+/* Magic mug: the photo shows on the black mug, fading into black at the top like the colour-changing reveal */
+.obj-photo-magic .photo-print { mix-blend-mode: normal; border-radius: 0 0 50% 50% / 0 0 3% 3%; overflow: hidden; }
+.obj-photo-magic .print { border-radius: 0 0 50% 50% / 0 0 3% 3%; }
+.obj-photo-magic .photo-print::after { z-index: 2; background: linear-gradient(180deg, rgba(10,10,10,.98), rgba(10,10,10,.9) 12%, rgba(10,10,10,.5) 27%, rgba(0,0,0,0) 46%),
+  linear-gradient(90deg, rgba(0,0,0,.35), rgba(0,0,0,0) 14%, rgba(255,255,255,0) 86%, rgba(0,0,0,.35)); }

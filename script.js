@@ -16,7 +16,7 @@ const CATEGORIES = [
   { name: "Photo Frames", item: "frames" },
   { name: "Wall Clocks", item: "clocks", image: "image/wallclock.jpg" },
   { name: "Photo Mugs", item: "mugs", image: "image/mug.jpg" },
-  { name: "Magic Photo Mug", item: "magicmugs" },
+  { name: "Magic Photo Mug", item: "magicmugs", image: "image/magic.jpg" },
   { name: "Sipper & Travel Bottles", item: "bottles" },
   { name: "Mobile Cases", item: "cases", image: "image/mobilecase.jpg" },
   { name: "Keychains", item: "keychains", image: "image/keychain.jpg" },
@@ -33,7 +33,7 @@ const CATEGORIES = [
 const PRODUCTS = [
   { name: "Acrylic Photo Frame", note: "Crystal-clear, wall or table", price: 549, item: "frames" },
   { name: "Personalised Wall Clock", note: "Your photo, silent movement", price: 0, item: "clocks", image: "image/wallclock.jpg" },
-  { name: "Magic Photo Mug", note: "Photo appears with hot drinks", price: 0, item: "magicmugs", image: "image/mug.jpg" },
+  { name: "Magic Photo Mug", note: "Photo appears with hot drinks", price: 0, item: "magicmugs", image: "image/magic.jpg" },
   { name: "Custom Mobile Case", note: "For most phone models", price: 299, item: "cases" },
   { name: "Photo Lamp", note: "Warm glow, your memory", price: 0, item: "lamps", image: "image/rotatinglamp.jpg" },
   { name: "Photo Keychain", note: "Carry your memory everywhere", price: 149, item: "keychains", image: "image/keychain.jpg" },
@@ -357,7 +357,8 @@ const PRODUCT_PAGES = {
   },
   magicmugs: {
     name: "Magic Photo Mug", title: "Magic Photo Mugs", shape: "mug", typeLabel: "Choose mug",
-    photo: { src: "image/mockups/mug.jpg", ar: "700 / 590", box: [19.4, 20.7, 43.1, 61.5] },
+    // bare: the real magic mug photo shows as it is until the customer uploads; then their photo goes on the mug
+    photo: { src: "image/magic.jpg", ar: "1 / 1", box: [31.8, 38.4, 43.8, 55.2], cls: "magic", bare: true },
     designs: PHOTO_ONLY, sample: "", direct: true,
     intro: "Add hot or cold water to see the magic.",
     about: "A colour-changing magic mug printed with your photo and name. Pour in a drink and watch your photo appear — a fun surprise gift for birthdays, anniversaries and friends.",
@@ -969,7 +970,7 @@ function mockupHTML(p, d, photo, name, accent) {
     const extra = (p.photo.cls || "").split(" ").filter(Boolean).map((c) => " obj-photo-" + esc(c)).join("");
     return `<div class="obj obj-photo obj-photo-${esc(p.shape)}${extra}" style="aspect-ratio:${esc(p.photo.ar)}">
         <img class="obj-bg" src="${esc(p.photo.src)}" alt="" loading="lazy">
-        ${p.prints ? pr : `<div class="photo-print" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%">${pr}${hands}</div>`}
+        ${p.prints ? pr : `<div class="photo-print" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%${p.photo.bare && !photo ? ";visibility:hidden" : ""}">${pr}${hands}</div>`}
       </div>`;
   }
   const inner = {
