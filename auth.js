@@ -37,6 +37,7 @@ const FIREBASE_CONFIG = {
     "auth/too-many-requests": "Too many tries. Please wait a few minutes and try again.",
     "auth/popup-closed-by-user": "",
     "auth/cancelled-popup-request": "",
+    "auth/operation-not-allowed": "This way of signing in isn't available yet. Please use Google or your mobile number.",
     "auth/network-request-failed": "No internet connection. Please try again.",
     "auth/unauthorized-domain": "Sign-in isn't allowed on this website address yet (add it in Firebase → Authentication → Settings → Authorized domains).",
   };
