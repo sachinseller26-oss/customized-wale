@@ -43,7 +43,7 @@ const FIREBASE_CONFIG = {
   };
   const fail = (e) => {
     console.warn(e.code, e.message);
-    msg(ERRORS[e.code] ?? "Something went wrong. Please try again.");
+    msg(ERRORS[e.code] ?? `Something went wrong (${(e.code || "error").replace("auth/", "")}). Please try again.`);
   };
 
   /* ---- Sign in / Create account tabs ---- */
@@ -102,7 +102,7 @@ const FIREBASE_CONFIG = {
         $("otp-code").focus();
       })
       .catch((err) => {
-        if (err.code === "auth/operation-not-allowed") msg("We can't send an OTP to this number right now. Please use “Continue with Google” instead.");
+        if (err.code === "auth/operation-not-allowed" || err.code === "auth/billing-not-enabled") msg("We can't send an OTP to this number right now. Please use “Continue with Google” instead.");
         else fail(err);
         // A used reCAPTCHA can't be reused: make a fresh one for the next try
         if (verifier) { verifier.clear(); verifier = null; $("recaptcha").innerHTML = ""; }
