@@ -23,7 +23,6 @@ const CATEGORIES = [
   { name: "Coasters", item: "coasters", image: "image/squarecoaster.jpg" },
   { name: "Cushions", item: "cushions" },
   { name: "Photo Lamps", item: "lamps", image: "image/rotatinglamp.jpg" },
-  { name: "Nameplates", item: "nameplates" },
   { name: "T-Shirts", item: "tshirts" },
   { name: "Polo T-Shirts", item: "polos" },
   { name: "Hoodies", item: "hoodies" },
@@ -75,13 +74,6 @@ const PRINT_PLACES = {
   rsleeve: { label: "Right sleeve", view: "front" },
   back: { label: "Back", view: "back" },
 };
-
-// Nameplates: text-only until a photo is uploaded, then photo + name
-const NAMEPLATE_DESIGNS = [
-  { name: "Nameplate", tag: "Custom nameplate", layout: "text", bg: "#0B5A55", fg: "#FFF8EE", title: "Welcome" },
-  { name: "Nameplate", tag: "Custom nameplate", layout: "circle", bg: "#0B5A55", fg: "#FFF8EE", title: "Welcome" },
-];
-
 
 // Clothing colours (name + colour code). White shows the real photo; other colours show a drawn garment.
 const GARMENT_COLORS = [
@@ -607,38 +599,6 @@ const PRODUCT_PAGES = {
       faqs: [
         ["Can I add more than one photo to the rotating lamp?", "Yes — upload one photo here and send the rest on WhatsApp after ordering."],
         ["Is it safe to leave on at night?", "Yes, it uses a low-heat LED that's made to be used as a night light."],
-      ],
-    },
-  },
-  nameplates: {
-    name: "Nameplate", title: "Nameplates", shape: "nameplate", photo: { src: "image/mockups/nameplate.jpg", ar: "800 / 470", box: [12.4, 21.5, 75.2, 57] }, typeLabel: "Choose material",
-    designs: NAMEPLATE_DESIGNS, photoOptional: true,
-    textLabel: "House or family name", placeholder: "e.g. The Sharma Family", sample: "Your Family Name",
-    intro: "A personalised nameplate for your home. Choose a material, add your family name and, if you like, a family photo.",
-    about: "Weather-resistant nameplate with screws for easy fitting.",
-    types: [
-      { label: "Acrylic", note: "Glossy finish", price: 349 },
-      { label: "Wooden", note: "Natural finish", price: 0 },
-      { label: "Metal", note: "Brushed finish", price: 0 },
-    ],
-    details: {
-      highlights: [
-        { title: "Welcome guests in style", text: "Your family or house name on a smart, modern nameplate." },
-        { title: "Add a family photo", text: "Keep it text-only or add a family photo for a personal touch." },
-        { title: "Built for outdoors", text: "Weather-resistant materials made for your front door or gate." },
-        { title: "Easy to fit", text: "Comes with screws for quick fitting." },
-      ],
-      specs: [
-        ["Materials", "Acrylic, wooden or metal"],
-        ["Personalise with", "Family or house name, optional photo"],
-        ["Fitting", "Screws included"],
-        ["Use", "Indoor and outdoor"],
-      ],
-      care: ["Wipe with a soft, damp cloth", "Avoid harsh chemicals and pressure washers"],
-      faqs: [
-        ["Can I add a photo?", "Yes — upload a family photo and it appears beside your name. Without a photo, the nameplate is text only."],
-        ["Can I change the word Welcome?", "Yes — tell us your preferred text on WhatsApp after ordering."],
-        ["Is it suitable for outdoors?", "Yes, it's made to handle sun and rain at your entrance."],
       ],
     },
   },
@@ -1871,7 +1831,7 @@ function setupDesignPage() {
       const probe = new Image();
       probe.onload = () => { if (state.photo === probe.src) { state.photoSize = [probe.naturalWidth, probe.naturalHeight]; showUpload(); } };
       probe.src = reader.result;
-      if (designs.length > 1) state.design = 1; // nameplates & polos: switch to the photo/logo layout
+      if (designs.length > 1) state.design = 1; // polos: switch to the logo layout
       showUpload();
       $("d-alert").hidden = true;
       renderDesigner();
