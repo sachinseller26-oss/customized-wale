@@ -17,7 +17,7 @@ const CATEGORIES = [
   { name: "Wall Clocks", item: "clocks", image: "image/wallclock.jpg" },
   { name: "Photo Mugs", item: "mugs", image: "image/mug.jpg" },
   { name: "Magic Photo Mug", item: "magicmugs", image: "image/magic.jpg" },
-  { name: "Sipper & Travel Bottles", item: "bottles" },
+  { name: "Sipper & Travel Bottles", item: "bottles", image: "image/sipper.jpg" },
   { name: "Mobile Cases", item: "cases", image: "image/mobilecase.jpg" },
   { name: "Keychains", item: "keychains", image: "image/keychain.jpg" },
   { name: "Coasters", item: "coasters", image: "image/squarecoaster.jpg" },
