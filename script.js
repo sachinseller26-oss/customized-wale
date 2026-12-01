@@ -23,8 +23,8 @@ const CATEGORIES = [
   { name: "Coasters", item: "coasters", image: "image/squarecoaster.jpg" },
   { name: "Cushions", item: "cushions" },
   { name: "Photo Lamps", item: "lamps", image: "image/rotatinglamp.jpg" },
-  { name: "T-Shirts", item: "tshirts" },
-  { name: "Polo T-Shirts", item: "polos" },
+  { name: "T-Shirts", item: "tshirts", image: "image/tshirt.jpg" },
+  { name: "Polo T-Shirts", item: "polos", image: "image/polo.jpg" },
   { name: "Hoodies", item: "hoodies" },
   { name: "Mouse Pads", item: "mousepads", image: "image/mousepad.jpg" },
 ];
