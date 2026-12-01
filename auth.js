@@ -6,10 +6,10 @@
 // EDIT: paste the settings from Firebase console → Project settings → Your apps → Web app.
 // Until apiKey is filled in, the account page shows "Accounts are coming soon".
 const FIREBASE_CONFIG = {
-  apiKey: "",
-  authDomain: "",
-  projectId: "",
-  appId: "",
+  apiKey: "AIzaSyA-FHCXYbuNo0MkA9QViliPho4jK5u_t8g",
+  authDomain: "mg-print-236f0.firebaseapp.com",
+  projectId: "mg-print-236f0",
+  appId: "1:4766982869:web:a53a2fa32b9b416348b85c",
 };
 
 (function () {
