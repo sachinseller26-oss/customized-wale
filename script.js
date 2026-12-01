@@ -278,7 +278,7 @@ const PRODUCT_PAGES = {
   },
   clocks: {
     name: "Wall Clock", title: "Wall Clocks", shape: "clock", photo: { src: "image/mockups/clock.jpg", ar: "1 / 1", box: [10.8, 10.8, 78.4, 78.4] }, typeLabel: "Choose style & size",
-    intro: "Turn your favourite photos into a wall clock. Choose a style, upload a photo and see it on your clock.",
+    intro: "Turn your favourite photos into a wall clock. Choose a style, upload a photo (or a different photo for every heart) and see it on your clock.",
     about: "Photo wall clocks with a silent, non-ticking movement — a heart collage clock with eight photos, or a round clock with one photo on the dial. Battery not included.",
     // group = style button. A type's "collage" shows the real product photo with the customer's photo in every window.
     types: [
@@ -306,7 +306,7 @@ const PRODUCT_PAGES = {
         ["Does the clock tick?", "No, it has a silent movement, so there is no ticking sound."],
         ["Is a battery included?", "No — it uses one AA battery, available at any store."],
         ["Will the hands cover my photo?", "The hands are slim, so your photo stays clearly visible."],
-        ["Can each heart have a different photo?", "Yes — upload one photo here to preview it, then send the other seven photos on WhatsApp after ordering."],
+        ["Can each heart have a different photo?", "Yes. Tap a heart and upload a photo just for it, or choose up to 8 photos at once and they fill the hearts in order. Each heart has its own zoom, position and filters."],
       ],
     },
   },
@@ -1016,17 +1016,23 @@ function printsHTML(prints, d) {
 const heartClip = () => `polygon(${PHOTO_SHAPES.heart.pts(50).map(([x, y]) => `${(50 + x).toFixed(1)}% ${(50 + y).toFixed(1)}%`).join(", ")})`;
 
 // Collage products (e.g. the heart clock): before a photo is uploaded the real product photo shows as it is;
-// after, the customer's photo fills every window. slots = [centre left %, centre top %, size %, rotation°].
-function collageHTML(c, photo, adj) {
-  const slots = photo ? c.slots.map(([x, y, s, rot]) =>
-    `<div class="collage-slot" data-x="${x}" data-y="${y}" data-s="${s}" data-rot="${rot}" style="left:${x}%;top:${y}%;width:${s}%;transform:translate(-50%, -50%) rotate(${rot}deg);clip-path:${heartClip()}">
-      <span style="transform:rotate(${-rot}deg) scale(1.42)"><img src="${esc(photo)}" alt=""${adj ? ` style="${adjStyle(adj)}"` : ""}></span>
-    </div>`).join("") : "";
+// after, each window shows its own photo. slots = [centre left %, centre top %, size %, rotation°].
+// fills[i] = { photo, adj } for window i (null = keep the product photo there), active = the window being edited (outlined).
+function collageHTML(c, fills, active = -1) {
+  const place = (x, y, s, rot) => `left:${x}%;top:${y}%;width:${s}%;transform:translate(-50%, -50%) rotate(${rot}deg)`;
+  const slots = fills ? c.slots.map(([x, y, s, rot], i) => {
+    const f = fills[i];
+    return `<div class="collage-slot${f ? "" : " empty"}${i === active ? " active" : ""}" data-i="${i}" data-x="${x}" data-y="${y}" data-s="${s}" data-rot="${rot}" style="${place(x, y, s, rot)};clip-path:${heartClip()}">
+      ${f ? `<span style="transform:rotate(${-rot}deg) scale(1.42)"><img src="${esc(f.photo)}" alt=""${f.adj ? ` style="${adjStyle(f.adj)}"` : ""}></span>` : ""}
+    </div>` + (i === active ? `<svg class="collage-ring" viewBox="0 0 100 100" style="${place(x, y, s, rot)}" aria-hidden="true"><polygon points="${heartPoints()}"/></svg>` : "");
+  }).join("") : "";
   return `<div class="obj obj-photo obj-collage" style="aspect-ratio:${esc(c.ar)}"><img class="obj-bg" src="${esc(c.src)}" alt="" loading="lazy">${slots}</div>`;
 }
+const heartPoints = () => PHOTO_SHAPES.heart.pts(50).map(([x, y]) => `${(50 + x).toFixed(1)},${(50 + y).toFixed(1)}`).join(" ");
 
 function mockupHTML(p, d, photo, name, accent) {
-  if (p.collage) return collageHTML(p.collage, photo, p.adj);
+  // Design cards: one photo in every window. The designer passes each window's own photo in p.fills.
+  if (p.collage) return collageHTML(p.collage, p.fills || (photo ? p.collage.slots.map(() => ({ photo, adj: p.adj })) : null), p.slot ?? -1);
   // "Your Name" is only a hint on an empty design; once there's a photo, show just the customer's own text
   const pr = p.prints ? printsHTML(p.prints, d) : printHTML(d, photo, name || (photo ? "" : p.sample ?? "Your Name"), p.adj);
   // Real product photo with the design placed on its printable area (box = left, top, width, height in %)
@@ -1460,15 +1466,44 @@ function setupDesignPage() {
     const mugSpec = t.mug ? Object.fromEntries(Object.entries(t.mug).map(([k, v]) => [k, v === "$c" ? c && c.hex : v])) : null;
     // Clothing in a colour other than white: show a drawn garment in that colour instead of the white photo
     const swap = !t.colors && p.colors && c && c.hex.toUpperCase() !== "#FFFFFF";
-    return { ...p, photo: swap ? null : t.photo || (t.mug ? null : p.photo), collage: t.collage, mugSpec, keySpec: t.key, color: swap ? c.hex : p.color, dark: swap && isDark(c.hex) };
+    const fills = t.collage && heartsUsed() ? state.hearts.map((h) => h && { photo: h.photo, adj: h.adj }) : null;
+    return { ...p, photo: swap ? null : t.photo || (t.mug ? null : p.photo), collage: t.collage, fills, slot: fills ? state.slot : -1,
+      mugSpec, keySpec: t.key, color: swap ? c.hex : p.color, dark: swap && isDark(c.hex) };
   };
+  // Collage products (the heart clock): every heart keeps its own photo and edits in state.hearts.
+  // state.photo / photoName / adj always hold the heart being edited (state.slot), like the print positions above.
+  const collageOf = () => p.types[state.type].collage;
+  const heartOf = () => (state.photo ? { photo: state.photo, photoName: state.photoName, photoSize: state.photoSize, adj: { ...state.adj } } : null);
+  const keepHeart = () => { if (state.hearts && collageOf()) state.hearts[state.slot] = heartOf(); };
+  const heartsUsed = () => !!state.hearts && state.hearts.some(Boolean);
+  const filledHearts = () => { keepHeart(); return (state.hearts || []).map((h, i) => h && { ...h, i }).filter(Boolean); };
+  function syncHearts() {
+    const c = collageOf();
+    if (!c) return;
+    if (!state.hearts || state.hearts.length !== c.slots.length) state.hearts = c.slots.map(() => null);
+    // The first photo goes in every heart so the clock looks finished straight away; then each heart can be changed
+    if (state.photo && !heartsUsed()) state.hearts = state.hearts.map(heartOf);
+    keepHeart();
+  }
+  function pickHeart(i, keep = true) {
+    if (keep) keepHeart();
+    state.slot = i;
+    const h = state.hearts[i];
+    Object.assign(state, h ? { photo: h.photo, photoName: h.photoName, photoSize: h.photoSize, adj: { ...h.adj } }
+      : { photo: null, photoName: "", photoSize: null, adj: newAdj(), editing: false });
+    showUpload();
+    renderDesigner();
+  }
+  // e.g. "Heart 1: riya.jpg (size 120%, moved 5% left)"
+  const heartLines = () => filledHearts().map((h) => `Heart ${h.i + 1}: ${h.photoName} (${adjSummary(h.adj)})`);
+  const heartNames = () => [...new Set(filledHearts().map((h) => h.photoName))].join(", ");
   // T-shirts & hoodies: each print position (front, back, chest, sleeve) keeps its own photo, text and placement.
   // state.photo / name / adj always hold the position being edited; the others wait in state.sides.
   // The customer's photo edits (every product). fit "" = fill the print area, "contain" = show the whole photo.
   const newAdj = () => ({ scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, flip: false, shape: "none", clip: "", fit: "", look: "none", br: 100, ct: 100, sat: 100 });
   const placeName = (k) => PRINT_PLACES[k].label;
   const what = p.logo ? "logo" : "photo";
-  Object.assign(state, { adj: newAdj(), editing: false, tab: "crop" });
+  Object.assign(state, { adj: newAdj(), editing: false, tab: "crop", hearts: null, slot: 0 });
   if (p.sides) Object.assign(state, { side: p.startSide || "front", sides: {} });
   const keepSide = () => { state.sides[state.side] = { photo: state.photo, photoName: state.photoName, name: state.name, adj: { ...state.adj } }; };
   const sideUsed = (k) => { const s = state.sides[k]; return !!s && (!!s.photo || !!s.name.trim()); };
@@ -1553,9 +1588,11 @@ function setupDesignPage() {
   function renderDesigner() {
     const d = designs[state.design];
     const type = p.types[state.type];
+    syncHearts();
     $("d-mockup").innerHTML = mockupHTML({ ...shown(), adj: state.photo && !p.sides ? state.adj : null }, d, state.photo || p.samplePhoto, state.name, accentFor(d));
     $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device"
       : p.samplePhoto ? "Showing a sample photo — upload yours to see it on your product" : "Upload your photo to see it on your product";
+    renderHearts();
     $("d-tag").textContent = d.tag;
     $("d-title").textContent = phone ? `${phone} Case` : p.direct ? p.name : `${d.name} ${p.name}`;
     // Group buttons (e.g. MDF / Metal) – the options below show only the chosen group
@@ -1583,6 +1620,26 @@ function setupDesignPage() {
     refresh3D();
   }
 
+  // Heart buttons under the preview (heart clock): pick a heart to give it its own photo and edits
+  function renderHearts() {
+    const c = collageOf();
+    $("d-photo").multiple = !!c; // choose several photos at once to fill the hearts in order
+    const on = !!c && heartsUsed();
+    $("d-hearts").hidden = !on;
+    if (!p.sides) $("d-photo-label").innerHTML = c ? `2. Upload your photos <span>(up to ${c.slots.length})</span>`
+      : `2. Upload your ${what}` + (p.photoOptional ? " <span>(optional)</span>" : "");
+    showUpload();
+    if (!on) return;
+    $("d-preview-note").textContent = "Tap a heart to give it a different photo";
+    $("d-hearts").innerHTML = `<div class="heart-row" role="group" aria-label="Hearts">${state.hearts.map((h, i) =>
+      `<button type="button" class="heart-btn ${i === state.slot ? "active" : ""}" data-heart="${i}" aria-pressed="${i === state.slot}" aria-label="Heart ${i + 1}${h ? "" : " (empty)"}">
+        <i style="clip-path:${heartClip()}">${h ? `<img src="${esc(h.photo)}" alt="">` : "+"}</i><span>${i + 1}</span></button>`).join("")}</div>
+      <div class="heart-actions">
+        <label class="heart-act" for="d-photo">${state.photo ? "Change" : "Add"} photo for heart ${state.slot + 1}</label>
+        ${state.photo ? `<button type="button" class="heart-act" data-all>Use this photo in every heart</button>` : ""}
+      </div>`;
+  }
+
   // Print position buttons (T-shirts, polos & hoodies)
   function renderSides() {
     keepSide();
@@ -1603,7 +1660,8 @@ function setupDesignPage() {
   function renderEditor() {
     const a = state.adj, has = !!state.photo;
     $("d-preview-upload").hidden = has;
-    $("d-preview-upload-text").textContent = `Upload ${what}` + (p.sides ? ` for the ${placeName(state.side).toLowerCase()}` : "");
+    $("d-preview-upload-text").textContent = `Upload ${what}` + (p.sides ? ` for the ${placeName(state.side).toLowerCase()}` : "") +
+      (collageOf() && heartsUsed() ? ` for heart ${state.slot + 1}` : collageOf() ? "s" : "");
     $("d-edit-open").hidden = !has || state.editing;
     $("d-adjust").hidden = !has || !state.editing;
     if (!has) return;
@@ -1641,7 +1699,7 @@ function setupDesignPage() {
       if (out) out.textContent = a[i.dataset.adj] + "%";
     });
     if (!p.sides) {
-      const imgs = state.photo ? $("d-mockup").querySelectorAll(".mp-photo img, .collage-slot img") : [];
+      const imgs = state.photo ? $("d-mockup").querySelectorAll(".mp-photo img, .collage-slot.active img") : [];
       $("d-mockup").classList.toggle("can-pan", imgs.length > 0);
       imgs.forEach((img) => { img.style.cssText = adjStyle(a); });
       refresh3D();
@@ -1690,6 +1748,14 @@ function setupDesignPage() {
     $("d-upload").classList.toggle("done", !!state.photo);
     $("d-upload-title").textContent = state.photo ? state.photoName + " added ✓" : `Tap to upload ${what}` + side;
     $("d-upload-sub").textContent = state.photo ? "Tap to change photo" : "JPG or PNG, high resolution recommended";
+    const c = collageOf();
+    if (c && heartsUsed()) {
+      $("d-upload-title").textContent = state.photo ? `Heart ${state.slot + 1}: ${state.photoName} ✓` : `Tap to upload a photo for heart ${state.slot + 1}`;
+      $("d-upload-sub").textContent = `Tip: choose several photos at once to fill the hearts in order`;
+    } else if (c) {
+      $("d-upload-title").textContent = "Tap to upload your photos";
+      $("d-upload-sub").textContent = `Choose 1 photo for every heart, or up to ${c.slots.length} photos (one per heart)`;
+    }
     // Small photos print blurry: warn before the customer orders
     const small = state.photo && state.photoSize && Math.min(...state.photoSize) < MIN_PHOTO_PX;
     $("d-photo-warn").hidden = !small;
@@ -1714,7 +1780,9 @@ function setupDesignPage() {
       });
       const r = print.getBoundingClientRect();
       const edits = state.photo ? state.adj : null;
-      const tex = new THREE.CanvasTexture(collage ? drawCollageCanvas(collage, edits) : drawPrintCanvas(print, edits));
+      // Heart clock: each heart has its own edits (the one being edited uses the live ones)
+      const heartEdits = state.hearts && state.hearts.map((h, i) => (i === state.slot ? edits : h && h.adj));
+      const tex = new THREE.CanvasTexture(collage ? drawCollageCanvas(collage, heartEdits) : drawPrintCanvas(print, edits));
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 4;
       const c = colorOf();
@@ -1753,7 +1821,7 @@ function setupDesignPage() {
   function problem() {
     const d = designs[state.design];
     if (p.sides) return usedSides().length ? "" : "Please upload a photo or add text for at least one print position.";
-    if (needsPhoto(d) && !state.photo) return "Please upload your photo first.";
+    if (needsPhoto(d) && !state.photo && !(collageOf() && filledHearts().length)) return "Please upload your photo first.";
     if ((p.photoOptional || d.layout === "text") && !state.name.trim()) return "Please add your " + (p.textLabel || "name").toLowerCase() + ".";
     if (p.extra && p.extra.required && !state.extra.trim()) return "Please enter " + p.extra.label.toLowerCase() + ".";
     return "";
@@ -1820,6 +1888,7 @@ function setupDesignPage() {
   $("d-photo").addEventListener("change", (e) => {
     const file = e.target.files && e.target.files[0];
     if (!file) return;
+    if (collageOf() && e.target.files.length > 1) { fillHearts([...e.target.files]); e.target.value = ""; return; }
     if (!/^image\/(jpeg|png)$/.test(file.type)) { alert("Please choose a JPG or PNG photo."); return; }
     if (file.size > 20 * 1024 * 1024) { alert("Please choose a photo smaller than 20 MB."); return; }
     const reader = new FileReader();
@@ -1842,6 +1911,42 @@ function setupDesignPage() {
     };
     reader.readAsDataURL(file);
     e.target.value = ""; // lets the same file be chosen again later
+  });
+
+  // Heart clock: several photos chosen at once go into the hearts in order, starting at the selected heart
+  function fillHearts(files) {
+    const ok = files.filter((f) => /^image\/(jpeg|png)$/.test(f.type) && f.size <= 20 * 1024 * 1024);
+    if (ok.length < files.length) alert("Some files were skipped. Please choose JPG or PNG photos smaller than 20 MB.");
+    const n = state.hearts.length;
+    const start = state.slot; // photos can take a moment to load: fill from the heart that was selected when they were chosen
+    const read = (f) => new Promise((done) => {
+      const reader = new FileReader();
+      reader.onload = () => {
+        const probe = new Image();
+        probe.onload = () => done({ photo: reader.result, photoName: f.name, photoSize: [probe.naturalWidth, probe.naturalHeight], adj: newAdj() });
+        probe.onerror = () => done(null);
+        probe.src = reader.result;
+      };
+      reader.onerror = () => done(null);
+      reader.readAsDataURL(f);
+    });
+    Promise.all(ok.slice(0, n).map(read)).then((hearts) => {
+      keepHeart();
+      hearts.filter(Boolean).forEach((h, k) => { state.hearts[(start + k) % n] = h; });
+      pickHeart(start, false);
+      state.editing = !!state.photo;
+      state.tab = "crop";
+      $("d-alert").hidden = true;
+      renderEditor();
+    });
+  }
+  $("d-hearts").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-heart]");
+    if (b) { pickHeart(Number(b.dataset.heart)); return; }
+    if (e.target.closest("[data-all]") && state.photo) {
+      state.hearts = state.hearts.map(heartOf);
+      renderDesigner();
+    }
   });
 
   // Photo editor buttons: tabs, rotate, flip, fit/fill, shapes, filters, reset, remove, apply
@@ -1889,7 +1994,10 @@ function setupDesignPage() {
         dist: pts.length > 1 ? Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y) || 1 : 0 };
     };
     mock.addEventListener("pointerdown", (e) => {
-      const img = state.photo && e.target.closest(".mp-photo img, .collage-slot img");
+      // Heart clock: tapping another heart selects it
+      const heart = e.target.closest(".collage-slot:not(.active)");
+      if (heart) { pickHeart(Number(heart.dataset.i)); return; }
+      const img = state.photo && e.target.closest(".mp-photo img, .collage-slot.active img");
       if (!img) return;
       fingers.set(e.pointerId, { x: e.clientX, y: e.clientY });
       startPan(img);
@@ -1909,13 +2017,13 @@ function setupDesignPage() {
     });
     const endPan = (e) => {
       fingers.delete(e.pointerId);
-      const img = mock.querySelector(".mp-photo img, .collage-slot img");
+      const img = mock.querySelector(".mp-photo img, .collage-slot.active img");
       if (fingers.size && img) startPan(img); else pan = null; // one finger left after a pinch: carry on moving
     };
     mock.addEventListener("pointerup", endPan);
     mock.addEventListener("pointercancel", endPan);
     mock.addEventListener("wheel", (e) => {
-      if (!state.photo || !e.target.closest(".mp-photo, .collage-slot")) return;
+      if (!state.photo || !e.target.closest(".mp-photo, .collage-slot.active")) return;
       e.preventDefault();
       state.adj.scale = clampScale(state.adj.scale - Math.sign(e.deltaY) * 5);
       applyAdjust();
@@ -2000,8 +2108,10 @@ function setupDesignPage() {
       price: type.price,
       qty: state.qty,
       caption: p.sides ? "" : state.name,
-      details: p.sides ? usedSides().map(sideLine).join(" | ") : [state.extra, state.photo && `Photo: ${adjSummary(state.adj)}`].filter(Boolean).join(" | "),
-      photoName: p.sides ? usedSides().map((k) => state.sides[k].photoName).filter(Boolean).join(", ") : state.photoName,
+      details: p.sides ? usedSides().map(sideLine).join(" | ")
+        : collageOf() ? [state.extra, ...heartLines()].filter(Boolean).join(" | ")
+        : [state.extra, state.photo && `Photo: ${adjSummary(state.adj)}`].filter(Boolean).join(" | "),
+      photoName: p.sides ? usedSides().map((k) => state.sides[k].photoName).filter(Boolean).join(", ") : collageOf() ? heartNames() : state.photoName,
     });
     saveCart(cart);
     if (!inline) dialog.close();
@@ -2025,7 +2135,10 @@ function setupDesignPage() {
     } else {
       lines.push(`Text: ${state.name || "(none)"}`);
       if (p.extra) lines.push(`${p.extra.label}: ${state.extra || "(none)"}`);
-      if (state.photo) lines.push(`Photo edits: ${adjSummary(state.adj)}`, "I will send my photo here.");
+      if (collageOf()) {
+        const hearts = heartLines();
+        if (hearts.length) lines.push(...hearts, `I will send my ${heartNames().includes(",") ? "photos" : "photo"} here.`);
+      } else if (state.photo) lines.push(`Photo edits: ${adjSummary(state.adj)}`, "I will send my photo here.");
     }
     window.open("https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
   });
@@ -2235,7 +2348,8 @@ function drawPrintCanvas(print, adj) {
 }
 
 // Copies a collage product (its photo plus the customer's photo in each window) onto a canvas
-function drawCollageCanvas(obj, adj) {
+// adjs[i] = the customer's edits for window i
+function drawCollageCanvas(obj, adjs) {
   const box = obj.getBoundingClientRect();
   const cv = document.createElement("canvas");
   cv.width = 1024;
@@ -2244,10 +2358,11 @@ function drawCollageCanvas(obj, adj) {
   const bg = obj.querySelector(".obj-bg");
   if (bg && bg.naturalWidth) ctx.drawImage(bg, 0, 0, cv.width, cv.height);
   const heart = PHOTO_SHAPES.heart.pts(0.5);
-  const a = adj || { scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, flip: false };
   obj.querySelectorAll(".collage-slot").forEach((slot) => {
     const img = slot.querySelector("img");
     if (!img || !img.naturalWidth) return;
+    const adj = adjs && adjs[Number(slot.dataset.i)];
+    const a = adj || { scale: 100, sw: 100, sh: 100, x: 0, y: 0, rot: 0, flip: false };
     const size = (Number(slot.dataset.s) / 100) * cv.width;
     const turn = (Number(slot.dataset.rot) * Math.PI) / 180;
     ctx.save();

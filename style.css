@@ -608,7 +608,11 @@ h3 { letter-spacing: -0.01em; }
 .collage-slot { position: absolute; aspect-ratio: 1; overflow: hidden; }
 .collage-slot span { position: absolute; inset: 0; display: block; }
 .collage-slot img { width: 100%; height: 100%; object-fit: cover; }
-.can-pan .collage-slot img { cursor: grab; touch-action: none; }
+.can-pan .collage-slot.active img { cursor: grab; touch-action: none; }
+.collage-slot:not(.active) { cursor: pointer; }
+.collage-slot.empty { background: rgba(255,255,255,.001); }
+.collage-ring { position: absolute; aspect-ratio: 1; pointer-events: none; overflow: visible; filter: drop-shadow(0 0 3px rgba(0,0,0,.55)); }
+.collage-ring polygon { fill: none; stroke: var(--marigold); stroke-width: 3; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 .photo-print { position: absolute; mix-blend-mode: multiply; }
 .photo-print .print { inset: 0; }
 .obj-photo-mug .print { border-radius: 1cqw; }
@@ -861,4 +865,22 @@ h3 { letter-spacing: -0.01em; }
 @media (max-width: 600px) {
   .auth-page { padding: 20px 12px 48px; }
   .auth-card { padding: 24px 18px; border-radius: 20px; }
+}
+
+/* ---- Heart clock: one photo per heart ---- */
+.heart-pick { margin-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.heart-pick[hidden] { display: none; }
+.heart-row { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; padding: 7px 0 0 7px; }
+.heart-btn { position: relative; aspect-ratio: 1; border: 2px solid var(--line); border-radius: 12px; background: var(--white); padding: 4px; cursor: pointer; transition: border-color .2s, box-shadow .2s; }
+.heart-btn i { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; background: var(--cream); color: var(--muted); font-style: normal; font-weight: 700; font-size: 16px; overflow: hidden; }
+.heart-btn img { width: 100%; height: 100%; object-fit: cover; }
+.heart-btn span { position: absolute; top: -7px; left: -7px; min-width: 18px; height: 18px; border-radius: 999px; background: var(--ink); color: var(--white); font-size: 11px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.heart-btn:hover { border-color: var(--line-strong); }
+.heart-btn.active { border-color: var(--ink); box-shadow: 0 0 0 3px var(--marigold); }
+.heart-btn.active span { background: var(--marigold); color: var(--ink); }
+.heart-actions { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+.heart-act { display: inline-flex; align-items: center; min-height: 38px; padding: 0 14px; border-radius: 999px; border: 1.5px solid var(--line-strong); background: var(--white); font: inherit; font-size: 13px; font-weight: 700; color: var(--ink); cursor: pointer; }
+.heart-act:hover { border-color: var(--ink); }
+@media (max-width: 600px) {
+  .heart-row { grid-template-columns: repeat(4, 1fr); gap: 10px; }
 }
