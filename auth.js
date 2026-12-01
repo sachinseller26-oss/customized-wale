@@ -41,7 +41,10 @@ const FIREBASE_CONFIG = {
     "auth/network-request-failed": "No internet connection. Please try again.",
     "auth/unauthorized-domain": "Sign-in isn't allowed on this website address yet (add it in Firebase → Authentication → Settings → Authorized domains).",
   };
-  const fail = (e) => msg(ERRORS[e.code] ?? "Something went wrong. Please try again.");
+  const fail = (e) => {
+    console.warn(e.code, e.message);
+    msg(ERRORS[e.code] ?? "Something went wrong. Please try again.");
+  };
 
   /* ---- Sign in / Create account tabs ---- */
   let mode = "in";
@@ -99,7 +102,8 @@ const FIREBASE_CONFIG = {
         $("otp-code").focus();
       })
       .catch((err) => {
-        fail(err);
+        if (err.code === "auth/operation-not-allowed") msg("We can't send an OTP to this number right now. Please use “Continue with Google” instead.");
+        else fail(err);
         // A used reCAPTCHA can't be reused: make a fresh one for the next try
         if (verifier) { verifier.clear(); verifier = null; $("recaptcha").innerHTML = ""; }
       })
