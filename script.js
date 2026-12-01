@@ -33,18 +33,18 @@ const CATEGORIES = [
 
 // Bestseller cards on the homepage (price = starting price in ₹)
 const PRODUCTS = [
-  { name: "Acrylic Photo Frame", note: "Crystal-clear, wall or table", price: 499, item: "frames" },
+  { name: "Acrylic Photo Frame", note: "Crystal-clear, wall or table", price: 549, item: "frames" },
   { name: "Personalised Wall Clock", note: "Your photo, silent movement", price: 0, item: "clocks", image: "image/wallclock.jpg" },
   { name: "Magic Photo Mug", note: "Photo appears with hot drinks", price: 0, item: "magicmugs", image: "image/mug.jpg" },
-  { name: "Premium Photo Album", note: "Hardcover, lay-flat pages", price: 949, item: "albums" },
-  { name: "Custom Mobile Case", note: "For most phone models", price: 249, item: "cases" },
+  { name: "Premium Photo Album", note: "Hardcover, lay-flat pages", price: 999, item: "albums" },
+  { name: "Custom Mobile Case", note: "For most phone models", price: 299, item: "cases" },
   { name: "Photo Lamp", note: "Warm glow, your memory", price: 0, item: "lamps", image: "image/rotatinglamp.jpg" },
-  { name: "Photo Keychain", note: "Carry your memory everywhere", price: 99, item: "keychains", image: "image/keychain.jpg" },
+  { name: "Photo Keychain", note: "Carry your memory everywhere", price: 149, item: "keychains", image: "image/keychain.jpg" },
   { name: "Square Photo Coaster", note: "Set of coasters with your photos", price: 0, item: "coasters", image: "image/squarecoaster.jpg" },
   { name: "LED Pillow – Square", note: "Glowing photo pillow, with or without remote", price: 0, item: "cushions", image: "image/led-pillow-square.jpg", link: "customize.html?item=cushions&style=1" },
   { name: "LED Pillow – Heart", note: "Heart-shaped glowing photo pillow", price: 0, item: "cushions", image: "image/led-pillow-heart.jpg", link: "customize.html?item=cushions&style=2" },
   { name: "Custom Hoodie", note: "Your photo, name or design printed", price: 0, item: "hoodies" },
-  { name: "Premium Mouse Pad", note: "Smooth surface, anti-slip base", price: 249, item: "mousepads", image: "image/mousepad.jpg" },
+  { name: "Premium Mouse Pad", note: "Smooth surface, anti-slip base", price: 299, item: "mousepads", image: "image/mousepad.jpg" },
 ];
 
 // Product page: Acrylic Photo Frame sizes and prices (₹) per shape
@@ -249,7 +249,7 @@ const PRODUCT_PAGES = {
     intro: "Choose a size, upload your favourite photo and we print it on a premium acrylic frame — ready for your wall or table.",
     about: "Your photo is printed on premium clear acrylic for a glossy, glass-like finish with vivid colours. Comes ready to hang or stand.",
     types: [
-      { label: "8 × 6 in", note: "Table size", price: 499 },
+      { label: "8 × 6 in", note: "Table size", price: 549 },
       { label: "12 × 9 in", note: "Wall or table", price: 0 },
       { label: "16 × 12 in", note: "Wall size", price: 0 },
       { label: "24 × 18 in", note: "Large wall size", price: 0 },
@@ -319,7 +319,7 @@ const PRODUCT_PAGES = {
     // (body, inner, handle, rim colours; heart handle, patch, glass, pair). "$c" = the colour the customer picks.
     // Types without "mug" use the real mug photo.
     types: [
-      { label: "White Mug", note: "Classic 11 oz ceramic", price: 249, group: "White Mug" },
+      { label: "White Mug", note: "Classic 11 oz ceramic", price: 299, group: "White Mug" },
       { label: "Patch Mug", note: "Coloured mug, white print patch", price: 0, group: "Patch Mug",
         colorLabel: "Mug colour", colors: MUG_COLORS_PATCH, mug: { body: "$c", inner: "$c", handle: "$c", patch: true } },
       { label: "Inner Colour", note: "Coloured inside & handle", price: 0, group: "Inner Colour",
@@ -402,7 +402,7 @@ const PRODUCT_PAGES = {
     about: "Durable 750 ml sipper bottles in classic, straw cap, sports cap, flip cap and silver styles, plus a silver travelling mug for tea and coffee on the go. Printed with your photo, name or logo — a useful gift for kids, friends, staff and teams.",
     // group = style button above the designs; each style shows its own bottle photo
     types: [
-      { label: "Sipper Bottle 750 ml", note: "Classic cap", price: 449, group: "Sipper Bottles" },
+      { label: "Sipper Bottle 750 ml", note: "Classic cap", price: 499, group: "Sipper Bottles" },
       { label: "Sipper Bottle 750 ml – Straw Cap", note: "Sip through a straw", price: 0, group: "Sipper Bottles" },
       { label: "Sipper Bottle 750 ml – Sports Cap", note: "Push-pull sports cap", price: 0, group: "Sipper Bottles" },
       { label: "Sipper Bottle 750 ml – Flip Cap", note: "One-touch flip cap", price: 0, group: "Sipper Bottles" },
@@ -436,7 +436,7 @@ const PRODUCT_PAGES = {
     intro: "Upload your cover photo and add a title. Send the rest of your photos on WhatsApp after ordering.",
     about: "Hardcover photo album with thick, lay-flat pages.",
     types: [
-      { label: "20 pages", note: "Hardcover, lay-flat", price: 949 },
+      { label: "20 pages", note: "Hardcover, lay-flat", price: 999 },
       { label: "40 pages", note: "Hardcover, lay-flat", price: 0 },
       { label: "60 pages", note: "Hardcover, lay-flat", price: 0 },
     ],
@@ -471,7 +471,7 @@ const PRODUCT_PAGES = {
     about: "Custom mobile cases made just for you — print a favourite photo, your name, a logo or one of our ready designs. Every case is made for your exact phone model, printed with vivid, long-lasting colours, and checked before it is packed and shipped. A thoughtful gift for friends, couples and family, or a fresh new look for your own phone.",
     extra: { label: "Your phone model", placeholder: "e.g. iPhone 13, Redmi Note 12", required: true },
     types: [
-      { label: "Hard case", note: "Slim, glossy print", price: 249 },
+      { label: "Hard case", note: "Slim, glossy print", price: 299 },
       { label: "Soft case", note: "Flexible silicone", price: 0 },
       { label: "Glass case", note: "Toughened glass back", price: 0 },
     ],
@@ -520,11 +520,11 @@ const PRODUCT_PAGES = {
     about: "Personalised photo keychains in MDF wood or metal, in square, rectangle, round, heart and oval shapes — with a strong metal ring.",
     // group = MDF / Metal buttons; key = how the preview keychain is drawn (shape, metal edge or MDF wood edge)
     types: [
-      { label: "MDF Keychain – Square", note: "Wooden MDF", price: 99, group: "MDF Keychain", key: { shape: "square" } },
-      { label: "MDF Keychain – Rectangle", note: "Wooden MDF", price: 99, group: "MDF Keychain", key: { shape: "rect" } },
-      { label: "MDF Keychain – Round", note: "Wooden MDF", price: 99, group: "MDF Keychain", key: { shape: "round" } },
-      { label: "MDF Keychain – Heart", note: "Wooden MDF", price: 99, group: "MDF Keychain", key: { shape: "heart" } },
-      { label: "MDF Keychain – Oval", note: "Wooden MDF", price: 99, group: "MDF Keychain", key: { shape: "oval" } },
+      { label: "MDF Keychain – Square", note: "Wooden MDF", price: 149, group: "MDF Keychain", key: { shape: "square" } },
+      { label: "MDF Keychain – Rectangle", note: "Wooden MDF", price: 149, group: "MDF Keychain", key: { shape: "rect" } },
+      { label: "MDF Keychain – Round", note: "Wooden MDF", price: 149, group: "MDF Keychain", key: { shape: "round" } },
+      { label: "MDF Keychain – Heart", note: "Wooden MDF", price: 149, group: "MDF Keychain", key: { shape: "heart" } },
+      { label: "MDF Keychain – Oval", note: "Wooden MDF", price: 149, group: "MDF Keychain", key: { shape: "oval" } },
       { label: "Metal Keychain – Rectangle", note: "Silver metal", price: 0, group: "Metal Keychain", key: { shape: "rect", metal: true } },
       { label: "Metal Keychain – Heart", note: "Silver metal", price: 0, group: "Metal Keychain", key: { shape: "heart", metal: true } },
       { label: "Metal Keychain – Round", note: "Silver metal", price: 0, group: "Metal Keychain", key: { shape: "round", metal: true } },
@@ -587,7 +587,7 @@ const PRODUCT_PAGES = {
     about: "Choose a classic soft-touch photo cushion, or a fluffy LED pillow that lights up your photo — available in square and heart shapes, with or without a remote. Filler included.",
     // group = style button above the designs; a type's own "photo" replaces the product photo in the preview
     types: [
-      { label: "Cushion 12 × 12 in", note: "With filler", price: 449, group: "Photo Cushion" },
+      { label: "Cushion 12 × 12 in", note: "With filler", price: 499, group: "Photo Cushion" },
       { label: "Cushion 16 × 16 in", note: "With filler", price: 0, group: "Photo Cushion" },
       { label: "LED Square – with remote", note: "Glowing lights + remote", price: 0, group: "LED Pillow – Square", photo: LED_SQUARE },
       { label: "LED Square – without remote", note: "Glowing lights", price: 0, group: "LED Pillow – Square", photo: LED_SQUARE },
@@ -650,7 +650,7 @@ const PRODUCT_PAGES = {
     intro: "A personalised nameplate for your home. Choose a material, add your family name and, if you like, a family photo.",
     about: "Weather-resistant nameplate with screws for easy fitting.",
     types: [
-      { label: "Acrylic", note: "Glossy finish", price: 299 },
+      { label: "Acrylic", note: "Glossy finish", price: 349 },
       { label: "Wooden", note: "Natural finish", price: 0 },
       { label: "Metal", note: "Brushed finish", price: 0 },
     ],
@@ -688,7 +688,7 @@ const PRODUCT_PAGES = {
     },
     intro: "Wear your memories. Choose a size and colour, upload a photo or logo for the front, back or both, then resize and place it exactly where you want.",
     about: "A soft, breathable unisex T-shirt printed with your photo, name or logo. Great for birthdays, couples, family trips, teams, events and businesses. Order one piece or many — bulk orders get special pricing.",
-    types: SIZES.map((s) => ({ label: s, note: "", price: 349 })),
+    types: SIZES.map((s) => ({ label: s, note: "", price: 399 })),
     // Detailed description shown below the designs. Text in [brackets] is for you to fill in.
     details: {
       highlights: [
@@ -749,7 +749,7 @@ const PRODUCT_PAGES = {
     textLabel: "Company or team name", placeholder: "e.g. Sharma Traders", sample: "Your Company",
     intro: "Polo T-shirts with your logo printed on the chest — ideal for staff uniforms, teams, events and businesses. Choose a size and colour, upload your logo for the chest, back or sleeves, then resize, stretch, shape and place it exactly where you want.",
     about: "Smart collared polo T-shirts with your logo printed on the left chest, and optionally on the back. A professional look for offices, shops, restaurants, sports teams, colleges and events. Special prices on bulk orders.",
-    types: SIZES.map((s) => ({ label: s, note: "", price: 549 })),
+    types: SIZES.map((s) => ({ label: s, note: "", price: 599 })),
     details: {
       highlights: [
         { title: "Crisp logo print", text: "Your logo is printed sharp and clear, with colours that stay bright after many washes." },
@@ -835,7 +835,7 @@ const PRODUCT_PAGES = {
     intro: "A premium mouse pad with your photo. Choose a size, upload a photo and add a name.",
     about: "Smooth cloth surface with an anti-slip rubber base.",
     types: [
-      { label: "Standard", note: "9 × 7.5 in", price: 249 },
+      { label: "Standard", note: "9 × 7.5 in", price: 299 },
       { label: "Large", note: "12 × 10 in", price: 0 },
       { label: "Desk mat", note: "31 × 12 in", price: 0 },
     ],
