@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sign in – MG Print</title>
+  <meta name="description" content="Sign in or create your MG Print account to save your details and order faster.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Sign in / sign up. Accounts are handled by Firebase: put your Firebase settings in FIREBASE_CONFIG at the top of auth.js. -->
+
+  <header class="site-header">
+    <div class="container header-row" style="justify-content: space-between">
+      <a href="index.html" class="logo">
+        <img class="logo-mark" src="image/logo.jpg" alt="MG Print logo">
+        <span class="logo-text">MG<span> Print</span></span>
+      </a>
+      <nav class="header-nav" aria-label="Account">
+        <a href="#" class="nav-link wa-link" data-msg="Hi MG Print, I want to track my order.">Track order</a>
+        <a href="cart.html" class="nav-link cart-btn">Cart (<span class="cart-count">0</span>)</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container auth-page">
+    <!-- Shown until Firebase is set up -->
+    <div class="auth-card" id="auth-setup" hidden>
+      <h1>Accounts are coming soon</h1>
+      <p class="auth-sub">Sign-in isn't switched on yet. You can still order everything on WhatsApp.</p>
+      <a class="btn btn-primary" href="index.html">Continue shopping</a>
+    </div>
+
+    <!-- Signed out: sign in / create account -->
+    <div class="auth-card" id="auth-out" hidden>
+      <span class="eyebrow"><span class="ink-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>Your MG Print account</span>
+      <h1 id="auth-title">Welcome back</h1>
+      <p class="auth-sub" id="auth-subtitle">Sign in to save your details and order faster.</p>
+
+      <div class="auth-tabs" role="tablist">
+        <button type="button" role="tab" class="active" data-mode="in" aria-selected="true">Sign in</button>
+        <button type="button" role="tab" data-mode="up" aria-selected="false">Create account</button>
+      </div>
+
+      <button type="button" class="auth-google" id="auth-google">
+        <svg width="20" height="20" viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>
+        Continue with Google
+      </button>
+
+      <div class="auth-or"><span>or</span></div>
+
+      <div class="auth-methods" role="tablist">
+        <button type="button" class="active" data-method="phone">Mobile number</button>
+        <button type="button" data-method="email">Email</button>
+      </div>
+
+      <!-- Mobile number + OTP -->
+      <form class="auth-form" id="phone-form" novalidate>
+        <label class="auth-name-row" hidden>Your name
+          <input type="text" id="phone-name" autocomplete="name" placeholder="e.g. Priya Sharma">
+        </label>
+        <label>Mobile number
+          <span class="auth-phone"><b>+91</b><input type="tel" id="phone-number" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit number"></span>
+        </label>
+        <button type="submit" class="btn btn-primary" id="phone-send">Send OTP</button>
+      </form>
+      <form class="auth-form" id="otp-form" novalidate hidden>
+        <p class="auth-note" id="otp-sent"></p>
+        <label>Enter the 6-digit OTP
+          <input type="text" id="otp-code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="••••••" class="auth-otp">
+        </label>
+        <button type="submit" class="btn btn-primary">Verify &amp; continue</button>
+        <button type="button" class="auth-link" id="otp-back">Change number</button>
+      </form>
+
+      <!-- Email + password -->
+      <form class="auth-form" id="email-form" novalidate hidden>
+        <label class="auth-name-row" hidden>Your name
+          <input type="text" id="email-name" autocomplete="name" placeholder="e.g. Priya Sharma">
+        </label>
+        <label>Email
+          <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
+        </label>
+        <label>Password
+          <input type="password" id="password" autocomplete="current-password" placeholder="At least 6 characters">
+        </label>
+        <button type="submit" class="btn btn-primary" id="email-submit">Sign in</button>
+        <button type="button" class="auth-link" id="forgot">Forgot password?</button>
+      </form>
+
+      <p class="auth-msg" id="auth-msg" role="alert"></p>
+      <div id="recaptcha"></div>
+    </div>
+
+    <!-- Signed in: my account -->
+    <div class="auth-card" id="auth-in" hidden>
+      <span class="eyebrow"><span class="ink-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></span>My account</span>
+      <h1 id="hello">Hi there</h1>
+      <p class="auth-sub" id="signed-as"></p>
+
+      <form class="auth-form" id="profile-form">
+        <h2>Delivery details</h2>
+        <p class="auth-note">Saved here so your WhatsApp order is filled in for you.</p>
+        <label>Full name
+          <input type="text" id="pf-name" autocomplete="name">
+        </label>
+        <label>Mobile number
+          <input type="tel" id="pf-phone" autocomplete="tel" inputmode="tel">
+        </label>
+        <label>Delivery address
+          <textarea id="pf-address" rows="3" autocomplete="street-address" placeholder="House / flat, street, area"></textarea>
+        </label>
+        <div class="auth-two">
+          <label>City
+            <input type="text" id="pf-city" autocomplete="address-level2">
+          </label>
+          <label>PIN code
+            <input type="text" id="pf-pin" inputmode="numeric" maxlength="6" autocomplete="postal-code">
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary">Save details</button>
+        <p class="auth-msg ok" id="profile-msg" role="status"></p>
+      </form>
+
+      <div class="auth-actions">
+        <a class="btn btn-outline" href="cart.html">Go to cart</a>
+        <button type="button" class="auth-link" id="sign-out">Sign out</button>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-bottom" style="padding-top: 28px; border-top: 0">
+      <span>© <span id="year">2026</span> MG Print</span>
+      <span>Call / WhatsApp 9370467551 · sachinseller26@gmail.com</span>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

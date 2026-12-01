@@ -886,6 +886,35 @@ function saveCart(cart) {
   try { localStorage.setItem("cw-cart", JSON.stringify(cart)); } catch (e) { /* storage blocked */ }
   updateCartCount();
 }
+/* ---- Account (sign-in itself lives in auth.js; these bits are used on every page) ---- */
+function getProfile() {
+  try { return JSON.parse(localStorage.getItem("cw-profile")) || {}; } catch (e) { return {}; }
+}
+function saveProfile(p) {
+  try { localStorage.setItem("cw-profile", JSON.stringify(p)); } catch (e) { /* storage blocked */ }
+}
+function signedInUser() {
+  try { return JSON.parse(localStorage.getItem("cw-user")); } catch (e) { return null; }
+}
+// "Sign in" / "Hi, Name" link in the header, placed just before the cart
+function setupAccountLink() {
+  const nav = document.querySelector(".header-nav");
+  if (!nav) return;
+  let link = nav.querySelector(".account-link");
+  if (!link) {
+    link = document.createElement("a");
+    link.href = "account.html";
+    link.className = "nav-link account-link" + (nav.querySelector(".nav-icon") ? " nav-icon" : "");
+    nav.insertBefore(link, nav.querySelector("a[href='cart.html']"));
+  }
+  const user = signedInUser();
+  const label = user ? `Hi, ${esc((user.name || "").split(" ")[0] || "you")}` : "Sign in";
+  link.innerHTML = (link.classList.contains("nav-icon")
+    ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>`
+    : "") + label;
+  if (location.pathname.endsWith("account.html")) link.setAttribute("aria-current", "page");
+}
+
 function updateCartCount() {
   const count = getCart().reduce((sum, item) => sum + item.qty, 0);
   document.querySelectorAll(".cart-count").forEach((el) => (el.textContent = count));
@@ -2095,6 +2124,12 @@ function setupCartPage() {
     const total = cart.reduce((sum, it) => sum + it.price * it.qty, 0);
     const allPriced = cart.every((it) => it.price > 0);
     $("cart-total").textContent = allPriced ? rupees(total) : total > 0 ? `${rupees(total)} + items priced on request` : "We'll send you the price on WhatsApp";
+    const p = getProfile();
+    $("cart-deliver").innerHTML = !signedInUser()
+      ? `<a href="account.html?next=cart.html">Sign in</a> to add your delivery address to the order automatically.`
+      : p.address
+        ? `Deliver to: <b>${esc([p.name, p.address, p.city, p.pin].filter(Boolean).join(", "))}</b> · <a href="account.html">Change</a>`
+        : `<a href="account.html">Add your delivery address</a> so it goes with your order.`;
   }
   list.addEventListener("click", (e) => {
     const b = e.target.closest("button");
@@ -2125,6 +2160,14 @@ function setupCartPage() {
     });
     lines.push("", `Total: ${$("cart-total").textContent}`);
     if (cart.some((it) => it.photoName)) lines.push("I will send my photos here.");
+    const p = signedInUser() ? getProfile() : {};
+    const where = [p.address, p.city, p.pin].filter(Boolean).join(", ");
+    if (p.name || p.phone || where) {
+      lines.push("", "Deliver to:");
+      if (p.name) lines.push(p.name);
+      if (p.phone) lines.push(`Mobile: ${p.phone}`);
+      if (where) lines.push(where);
+    }
     window.open("https://wa.me/" + SETTINGS.whatsapp + "?text=" + encodeURIComponent(lines.join("\n")), "_blank", "noopener");
   });
   render();
@@ -2356,6 +2399,7 @@ document.addEventListener("DOMContentLoaded", () => {
   setupSearch();
   setupReveal();
   setupWhatsApp();
+  setupAccountLink();
   updateCartCount();
   renderHome();
   setupSlider();

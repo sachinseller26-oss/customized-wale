@@ -49,3 +49,30 @@ This is the front end only. Right now:
 To take online payments and receive photos automatically you need a backend:
 a payment gateway (Razorpay / Cashfree) plus a server or a store platform
 (Shopify / WooCommerce). A developer can connect these files to one.
+
+
+SIGN IN / SIGN UP (account.html + auth.js)
+------------------------------------------
+Customers can sign in with Google, their mobile number (SMS OTP) or email + password.
+Accounts are handled by Google Firebase. Until it is set up, the Sign in page says
+"Accounts are coming soon". To switch it on (about 10 minutes):
+
+1. Go to https://console.firebase.google.com and click "Create a project" (any name, e.g. MG Print).
+   You can turn Google Analytics off.
+2. In the project, click the </> (Web) icon to "Add app". Name it "MG Print website".
+   Firebase shows a block of settings (firebaseConfig). Copy apiKey, authDomain,
+   projectId and appId into FIREBASE_CONFIG at the top of auth.js.
+3. Left menu: Build → Authentication → Get started → "Sign-in method" tab. Enable:
+     - Email/Password
+     - Google (pick your support email)
+     - Phone
+4. Phone OTP needs the "Blaze" (pay as you go) plan: click "Upgrade" at the bottom left and
+   add a billing card. Each SMS to India costs a few rupees; set a budget alert in
+   Google Cloud billing so you are never surprised.
+5. Authentication → Settings → Authorized domains → Add domain:
+     sachinseller26-oss.github.io
+6. Upload the site to GitHub. Done.
+
+You can see every customer account in Firebase → Authentication → Users.
+Delivery details a customer saves are kept on their own device and are added to the
+WhatsApp order message automatically.
