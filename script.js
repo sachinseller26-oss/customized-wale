@@ -25,7 +25,7 @@ const CATEGORIES = [
   { name: "Photo Lamps", item: "lamps", image: "image/rotatinglamp.jpg" },
   { name: "T-Shirts", item: "tshirts", image: "image/tshirt.jpg" },
   { name: "Polo T-Shirts", item: "polos", image: "image/polo.jpg" },
-  { name: "Hoodies", item: "hoodies" },
+  { name: "Hoodies", item: "hoodies", image: "image/kangaroohoddie.jpg" },
   { name: "Mouse Pads", item: "mousepads", image: "image/mousepad.jpg" },
 ];
 
@@ -40,7 +40,7 @@ const PRODUCTS = [
   { name: "Square Photo Coaster", note: "Set of coasters with your photos", price: 0, item: "coasters", image: "image/squarecoaster.jpg" },
   { name: "LED Pillow – Square", note: "Glowing photo pillow, with or without remote", price: 0, item: "cushions", image: "image/led-pillow-square.jpg", link: "customize.html?item=cushions&style=1" },
   { name: "LED Pillow – Heart", note: "Heart-shaped glowing photo pillow", price: 0, item: "cushions", image: "image/led-pillow-heart.jpg", link: "customize.html?item=cushions&style=2" },
-  { name: "Custom Hoodie", note: "Your photo, name or design printed", price: 0, item: "hoodies" },
+  { name: "Custom Hoodie", note: "Your photo, name or design printed", price: 0, item: "hoodies", image: "image/kangaroohoddie.jpg" },
   { name: "Premium Mouse Pad", note: "Smooth surface, anti-slip base", price: 299, item: "mousepads", image: "image/mousepad.jpg" },
 ];
 
@@ -724,7 +724,7 @@ const PRODUCT_PAGES = {
     },
   },
   hoodies: {
-    name: "Custom Hoodie", title: "Hoodies", shape: "hoodie", photo: { src: "image/mockups/hoodie.jpg", ar: "1 / 1", box: [34.2, 24.2, 31.7, 30] }, typeLabel: "Choose size",
+    name: "Custom Hoodie", title: "Hoodies", shape: "hoodie", photo: { src: "image/mockups/hoodie.jpg", ar: "1 / 1", box: [34.2, 24.2, 31.7, 30] }, typeLabel: "Choose style & size",
     colorLabel: "Hoodie colour", colors: HOODIE_COLORS, designs: GARMENT_DESIGNS, sides: true,
     places: {
       front: { photo: [34.2, 24.2, 31.7, 30], drawn: [35, 27, 30, 32] },
@@ -736,7 +736,11 @@ const PRODUCT_PAGES = {
     },
     intro: "A cosy hoodie with your photo or name on it. Choose a size and colour, add a photo to the front, back or both, and place it where you want.",
     about: "Warm fleece hoodie with your design printed on the front, back or both.",
-    types: SIZES.map((s) => ({ label: s, note: "", price: 0 })),
+    // group = style button; cover = that style's photo, shown until the customer adds a design
+    types: [
+      ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Pullover Hoodie", cover: "image/kangaroohoddie.jpg" })),
+      ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Zipper Hoodie", cover: "image/zipperhoddie.jpg" })),
+    ],
     details: {
       highlights: [
         { title: "Warm & cosy", text: "Soft fleece inside to keep you warm on cool days." },
@@ -1366,6 +1370,8 @@ function setupDesignPage() {
   const needsPhoto = (d) => !p.photoOptional && d.layout !== "text";
   // Styles (e.g. classic cushion / LED square / LED heart): each style can have its own product photo
   const groups = [...new Set(p.types.map((t) => t.group).filter(Boolean))];
+  // e.g. "Zipper Hoodie – M" when the style buttons are only sizes inside a style
+  const typeName = (t) => (groups.length > 1 && SIZES.includes(t.label) ? `${t.group} – ${t.label}` : t.label);
   // What the preview shows for the chosen type: its own photo, a drawn mug (with the chosen colour), or the product photo
   // Colours can belong to a type (mugs) or to the whole product (T-shirts, polos, hoodies)
   const colorList = () => p.types[state.type].colors || p.colors || [];
@@ -1436,7 +1442,7 @@ function setupDesignPage() {
   const keepSide = () => { state.sides[state.side] = { photo: state.photo, photoName: state.photoName, name: state.name, adj: { ...state.adj } }; };
   const sideUsed = (k) => { const s = state.sides[k]; return !!s && (!!s.photo || !!s.name.trim()); };
   const usedSides = () => { keepSide(); return Object.keys(PRINT_PLACES).filter(sideUsed); };
-  // e.g. "Front: photo riya.jpg (size 120%, moved 5% left), text "Riya""
+  // e.g. "Front: photo priya.jpg (size 120%, moved 5% left), text "Priya""
   function sideLine(k) {
     const s = state.sides[k];
     return `${placeName(k)}: ` + [s.photo && `photo ${s.photoName} (${adjSummary(s.adj)})`, s.name.trim() && `text "${s.name.trim()}"`].filter(Boolean).join(", ");
@@ -1457,7 +1463,7 @@ function setupDesignPage() {
   $("d-type-label").textContent = "1. " + p.typeLabel;
   $("d-photo-label").innerHTML = `2. Upload your ${what}` +(p.photoOptional ? " <span>(optional)</span>" : "");
   $("d-text-label").innerHTML = `3. ${esc(p.textLabel || "Add a name or message")}` + (p.photoOptional ? "" : " <span>(optional)</span>");
-  $("d-text").placeholder = p.placeholder || "e.g. Riya";
+  $("d-text").placeholder = p.placeholder || "e.g. Priya";
   if (p.extra) {
     $("d-extra-wrap").hidden = false;
     $("d-extra-label").textContent = "4. " + p.extra.label;
@@ -1520,7 +1526,8 @@ function setupDesignPage() {
     $("d-mockup").innerHTML = mockupHTML({ ...shown(), adj: state.photo && !p.sides ? state.adj : null }, d, state.photo || p.samplePhoto, state.name, accentFor(d));
     // cover: the real product photo shows until the customer adds a photo or text (types with their own photo skip it)
     const designed = state.photo || state.name.trim() || (p.sides && usedSides().length);
-    if (p.cover && !type.photo && !designed) $("d-mockup").insertAdjacentHTML("beforeend", `<img class="cover-shot${p.coverFill ? " fill" : ""}" src="${esc(p.cover)}" alt="">`);
+    const cover = type.cover || p.cover;
+    if (cover && !type.photo && !designed) $("d-mockup").insertAdjacentHTML("beforeend", `<img class="cover-shot${p.coverFill ? " fill" : ""}" src="${esc(cover)}" alt="">`);
     $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device"
       : p.samplePhoto ? "Showing a sample photo — upload yours to see it on your product" : "Upload your photo to see it on your product";
     renderHearts();
@@ -2034,7 +2041,7 @@ function setupDesignPage() {
     cart.push({
       product: p.name,
       design: d.name,
-      type: type.label,
+      type: typeName(type),
       colour: colorOf() ? colorOf().name : "",
       price: type.price,
       qty: state.qty,
@@ -2055,7 +2062,7 @@ function setupDesignPage() {
     const type = p.types[state.type];
     const lines = [
       "Hi MG Print, I want to order:",
-      `${p.name} – ${type.label}` + (colorOf() ? ` (${colorLabel()}: ${colorOf().name})` : ""),
+      `${p.name} – ${typeName(type)}` + (colorOf() ? ` (${colorLabel()}: ${colorOf().name})` : ""),
       `Quantity: ${state.qty}`,
     ];
     if (p.sides) {
