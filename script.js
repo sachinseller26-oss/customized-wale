@@ -109,12 +109,8 @@ const HEART_CLOCK = {
 const LED_SQUARE = { src: "image/led-pillow-square.jpg", ar: "1 / 1", box: [21.5, 23.3, 54.3, 55.8], cls: "led" };
 const LED_HEART = { src: "image/led-pillow-heart.jpg", ar: "1 / 1", box: [21.8, 27.6, 56, 49.4], cls: "led heart" };
 
-// Bottle photos (free Unsplash photos – see image/mockups/CREDITS.txt)
-const BOTTLE_WHITE = { src: "image/mockups/bottle-white.jpg", ar: "660 / 980", box: [34.8, 29.6, 29.5, 50] };
 // The white sipper photo: its own sunflower design shows until the customer adds a photo or name, then theirs is printed over it
 const BOTTLE_SIPPER = { src: "image/sipper.jpg", ar: "1 / 1", box: [40, 39, 24.2, 44], cls: "sipper", bare: true };
-const BOTTLE_SILVER = { src: "image/mockups/bottle-silver.jpg", ar: "380 / 520", box: [34.7, 36.5, 28.9, 51.9], cls: "metal" };
-const TRAVEL_MUG = { src: "image/mockups/travel-mug.jpg", ar: "450 / 740", box: [20, 13.5, 56.7, 67.6], cls: "metal" };
 
 // Mobile cases: brands and models customers can pick from (newest first).
 // Edit these lists to match the models you can supply. Model names are shown after the brand, e.g. "Samsung" + "Galaxy S25".
@@ -411,8 +407,8 @@ const PRODUCT_PAGES = {
       { label: "Sipper Bottle 750 ml – Straw Cap", note: "Sip through a straw", price: 0, group: "Sipper Bottles" },
       { label: "Sipper Bottle 750 ml – Sports Cap", note: "Push-pull sports cap", price: 0, group: "Sipper Bottles" },
       { label: "Sipper Bottle 750 ml – Flip Cap", note: "One-touch flip cap", price: 0, group: "Sipper Bottles" },
-      { label: "Sipper Bottle 750 ml – Silver", note: "Silver finish", price: 0, group: "Silver Sipper", photo: BOTTLE_SILVER },
-      { label: "Travelling Mug – Silver", note: "With lid, for tea & coffee", price: 0, group: "Travelling Mug", photo: TRAVEL_MUG },
+      { label: "Sipper Bottle 750 ml – Silver", note: "Silver finish", price: 0, group: "Silver Sipper" },
+      { label: "Travelling Mug – Silver", note: "With lid, for tea & coffee", price: 0, group: "Travelling Mug" },
     ],
     details: {
       highlights: [
