@@ -21,7 +21,7 @@ const CATEGORIES = [
   { name: "Mobile Cases", item: "cases", image: "image/mobilecase.jpg" },
   { name: "Keychains", item: "keychains", image: "image/keychain.jpg" },
   { name: "Coasters", item: "coasters", image: "image/squarecoaster.jpg" },
-  { name: "Cushions", item: "cushions" },
+  { name: "Cushions", item: "cushions", image: "image/cousin.jpg" },
   { name: "Photo Lamps", item: "lamps", image: "image/rotatinglamp.jpg" },
   { name: "T-Shirts", item: "tshirts", image: "image/tshirt.jpg" },
   { name: "Polo T-Shirts", item: "polos", image: "image/polo.jpg" },
@@ -554,7 +554,7 @@ const PRODUCT_PAGES = {
     },
   },
   cushions: {
-    name: "Photo Cushion", title: "Cushions", shape: "cushion", photo: { src: "image/mockups/cushion.jpg", ar: "1 / 1", box: [21.2, 23.1, 56.2, 55] }, typeLabel: "Choose style & size",
+    name: "Photo Cushion", title: "Cushions", shape: "cushion", cover: "image/cousin.jpg", coverFill: true, photo: { src: "image/mockups/cushion.jpg", ar: "1 / 1", box: [21.2, 23.1, 56.2, 55] }, typeLabel: "Choose style & size",
     intro: "Soft photo cushions and glowing LED photo pillows. Choose a style, upload a photo and add a name.",
     about: "Choose a classic soft-touch photo cushion, or a fluffy LED pillow that lights up your photo — available in square and heart shapes, with or without a remote. Filler included.",
     // group = style button above the designs; a type's own "photo" replaces the product photo in the preview
