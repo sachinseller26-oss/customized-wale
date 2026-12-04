@@ -740,7 +740,7 @@ const PRODUCT_PAGES = {
     types: [
       ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Pullover Hoodie", cover: "image/kangaroohoddie.jpg" })),
       ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Zipper Hoodie", cover: "image/zipperhoddie.jpg",
-        coverByColor: { "Grey Melange": "image/greyh1.jpg", "Navy Blue": "image/navyh1.jpg" } })),
+        coverByColor: { "White": "image/whiteh1.jpg", "Grey Melange": "image/greyh1.jpg", "Navy Blue": "image/navyh1.jpg" } })),
     ],
     details: {
       highlights: [
