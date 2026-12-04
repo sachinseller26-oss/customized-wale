@@ -736,10 +736,11 @@ const PRODUCT_PAGES = {
     },
     intro: "A cosy hoodie with your photo or name on it. Choose a size and colour, add a photo to the front, back or both, and place it where you want.",
     about: "Warm fleece hoodie with your design printed on the front, back or both.",
-    // group = style button; cover = that style's photo, shown until the customer adds a design
+    // group = style button; cover = that style's photo (coverByColor: a photo per colour), shown until the customer adds a design
     types: [
       ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Pullover Hoodie", cover: "image/kangaroohoddie.jpg" })),
-      ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Zipper Hoodie", cover: "image/zipperhoddie.jpg" })),
+      ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Zipper Hoodie", cover: "image/zipperhoddie.jpg",
+        coverByColor: { "Grey Melange": "image/greyh1.jpg", "Navy Blue": "image/navyh1.jpg" } })),
     ],
     details: {
       highlights: [
@@ -1526,7 +1527,7 @@ function setupDesignPage() {
     $("d-mockup").innerHTML = mockupHTML({ ...shown(), adj: state.photo && !p.sides ? state.adj : null }, d, state.photo || p.samplePhoto, state.name, accentFor(d));
     // cover: the real product photo shows until the customer adds a photo or text (types with their own photo skip it)
     const designed = state.photo || state.name.trim() || (p.sides && usedSides().length);
-    const cover = type.cover || p.cover;
+    const cover = (type.coverByColor && colorOf() && type.coverByColor[colorOf().name]) || type.cover || p.cover;
     if (cover && !type.photo && !designed) $("d-mockup").insertAdjacentHTML("beforeend", `<img class="cover-shot${p.coverFill ? " fill" : ""}" src="${esc(cover)}" alt="">`);
     $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device"
       : p.samplePhoto ? "Showing a sample photo — upload yours to see it on your product" : "Upload your photo to see it on your product";
