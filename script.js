@@ -738,7 +738,8 @@ const PRODUCT_PAGES = {
     about: "Warm fleece hoodie with your design printed on the front, back or both.",
     // group = style button; cover = that style's photo (coverByColor: a photo per colour), shown until the customer adds a design
     types: [
-      ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Pullover Hoodie", cover: "image/kangaroohoddie.jpg" })),
+      ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Pullover Hoodie", cover: "image/kangaroohoddie.jpg",
+        coverByColor: { "White": "image/whiteh2.jpg", "Grey Melange": "image/greyh2.jpg", "Navy Blue": "image/navyh2.jpg" } })),
       ...SIZES.map((s) => ({ label: s, note: "", price: 0, group: "Zipper Hoodie", cover: "image/zipperhoddie.jpg",
         coverByColor: { "White": "image/whiteh1.jpg", "Grey Melange": "image/greyh1.jpg", "Navy Blue": "image/navyh1.jpg" } })),
     ],
