@@ -85,6 +85,18 @@ const HOODIE_COLORS = [
   { name: "White", hex: "#FFFFFF" }, { name: "Black", hex: "#1F1F1F" }, { name: "Grey Melange", hex: "#9E9E9E" },
   { name: "Navy Blue", hex: "#1B2A4A" },
 ];
+// Real clothing photos (a style's "cover" / "coverByColor") with each print position marked on them,
+// so the customer's design is shown on that same photo: [left, top, width, height] in % of the photo
+const GARMENT_SHOTS = {
+  "image/kangaroohoddie.jpg": { ar: "736 / 1104", front: [33.5, 34.5, 33, 19], lchest: [57, 35, 11, 7.5], rchest: [32, 35, 11, 7.5], lsleeve: [81, 38, 9, 7], rsleeve: [9, 38, 9, 7] },
+  "image/whiteh2.jpg": { ar: "556 / 741", front: [33, 33, 34, 24], lchest: [57, 29, 11, 8], rchest: [32, 29, 11, 8], lsleeve: [82, 38, 10, 8], rsleeve: [8, 38, 10, 8] },
+  "image/greyh2.jpg": { ar: "1 / 1", front: [35, 31, 30, 24], lchest: [55.5, 29, 10, 9], rchest: [34.5, 29, 10, 9], lsleeve: [78.5, 40, 10, 9], rsleeve: [11.5, 40, 10, 9] },
+  "image/navyh2.jpg": { ar: "1 / 1", front: [33.5, 30.5, 31, 28], lchest: [55, 30, 10, 9], rchest: [36, 30, 10, 9], lsleeve: [71, 34, 9, 9], rsleeve: [18, 39, 9, 9] },
+  "image/zipperhoddie.jpg": { ar: "659 / 879", front: [30.5, 28.5, 38, 25], lchest: [55, 27, 12, 9], rchest: [33, 27, 12, 9], lsleeve: [79, 38, 13, 9], rsleeve: [8, 38, 13, 9] },
+  "image/whiteh1.jpg": { ar: "1 / 1", front: [35, 37.5, 31, 24], lchest: [55, 36, 10, 8.5], rchest: [37, 36, 10, 8.5], lsleeve: [74, 38, 9, 9], rsleeve: [17, 38, 9, 9] },
+  "image/greyh1.jpg": { ar: "1122 / 1402", front: [30.5, 30, 39, 27], lchest: [56, 29, 12, 9], rchest: [32, 29, 12, 9], lsleeve: [82, 33, 12, 9], rsleeve: [6, 33, 12, 9] },
+  "image/navyh1.jpg": { ar: "1122 / 1402", front: [30.5, 30, 39, 27], lchest: [56, 29, 12, 9], rchest: [32, 29, 12, 9], lsleeve: [82, 33, 12, 9], rsleeve: [6, 33, 12, 9] },
+};
 
 // Heart collage wall clock (your own photo). Each slot is one heart window: [centre left %, centre top %, size %, rotation°]
 const HEART_CLOCK = {
@@ -1388,9 +1400,11 @@ function setupDesignPage() {
     const view = PRINT_PLACES[state.side].view;
     const kind = base.photo ? "photo" : "drawn";
     const prints = Object.keys(PRINT_PLACES).filter((k) => PRINT_PLACES[k].view === view && (k === state.side || sideUsed(k)))
-      .map((k) => ({ key: k, box: p.places[k][kind], ...state.sides[k], active: k === state.side }));
+      .map((k) => ({ key: k, box: base.shot ? base.shot[k] : p.places[k][kind], ...state.sides[k], active: k === state.side }));
     return { ...base, prints };
   };
+  // The real product photo for a style (and colour), if there is one
+  const coverOf = (t, c) => (t.coverByColor && c && t.coverByColor[c.name]) || t.cover || p.cover;
   const baseShown = () => {
     const t = p.types[state.type];
     const c = colorOf();
@@ -1399,6 +1413,9 @@ function setupDesignPage() {
       const hex = c ? c.hex : "#FFFFFF";
       return { ...p, photo: null, color: hex, dark: isDark(hex), back: true };
     }
+    // Clothing with a real photo for this style and colour: the design goes on that photo
+    const coverSrc = coverOf(t, c), shot = GARMENT_SHOTS[coverSrc];
+    if (p.sides && shot) return { ...p, photo: { src: coverSrc, ar: shot.ar, box: shot.front, cls: "shot" }, shot, color: c ? c.hex : p.color, dark: !!c && isDark(c.hex) };
     const mugSpec = t.mug ? Object.fromEntries(Object.entries(t.mug).map(([k, v]) => [k, v === "$c" ? c && c.hex : v])) : null;
     // Clothing in a colour other than white: show a drawn garment in that colour instead of the white photo
     const swap = !t.colors && p.colors && c && c.hex.toUpperCase() !== "#FFFFFF";
@@ -1528,7 +1545,7 @@ function setupDesignPage() {
     $("d-mockup").innerHTML = mockupHTML({ ...shown(), adj: state.photo && !p.sides ? state.adj : null }, d, state.photo || p.samplePhoto, state.name, accentFor(d));
     // cover: the real product photo shows until the customer adds a photo or text (types with their own photo skip it)
     const designed = state.photo || state.name.trim() || (p.sides && usedSides().length);
-    const cover = (type.coverByColor && colorOf() && type.coverByColor[colorOf().name]) || type.cover || p.cover;
+    const cover = coverOf(type, colorOf());
     if (cover && !type.photo && !designed) $("d-mockup").insertAdjacentHTML("beforeend", `<img class="cover-shot${p.coverFill ? " fill" : ""}" src="${esc(cover)}" alt="">`);
     $("d-preview-note").textContent = state.photo || d.layout === "text" ? "Live preview · your photo stays on your device"
       : p.samplePhoto ? "Showing a sample photo — upload yours to see it on your product" : "Upload your photo to see it on your product";

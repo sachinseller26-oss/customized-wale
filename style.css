@@ -896,3 +896,5 @@ h3 { letter-spacing: -0.01em; }
 #d-mockup { position: relative; }
 .cover-shot { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; z-index: 3; background: #fff; }
 .cover-shot.fill { object-fit: cover; }
+/* Coloured clothing photos (black, navy, grey…): print shown as is, since multiply would darken it into the fabric */
+.obj-photo-shot .garment-print { mix-blend-mode: normal; }
