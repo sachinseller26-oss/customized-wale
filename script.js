@@ -111,6 +111,8 @@ const LED_HEART = { src: "image/led-pillow-heart.jpg", ar: "1 / 1", box: [21.8, 
 
 // Bottle photos (free Unsplash photos – see image/mockups/CREDITS.txt)
 const BOTTLE_WHITE = { src: "image/mockups/bottle-white.jpg", ar: "660 / 980", box: [34.8, 29.6, 29.5, 50] };
+// The white sipper photo: its own sunflower design shows until the customer adds a photo or name, then theirs is printed over it
+const BOTTLE_SIPPER = { src: "image/sipper.jpg", ar: "1 / 1", box: [40, 39, 24.2, 44], cls: "sipper", bare: true };
 const BOTTLE_SILVER = { src: "image/mockups/bottle-silver.jpg", ar: "380 / 520", box: [34.7, 36.5, 28.9, 51.9], cls: "metal" };
 const TRAVEL_MUG = { src: "image/mockups/travel-mug.jpg", ar: "450 / 740", box: [20, 13.5, 56.7, 67.6], cls: "metal" };
 
@@ -400,7 +402,7 @@ const PRODUCT_PAGES = {
   },
   bottles: {
     name: "Sipper Bottle", title: "Sipper & Travel Bottles", shape: "bottle", typeLabel: "Choose bottle",
-    photo: BOTTLE_WHITE, cover: "image/sipper.jpg", coverFill: true,
+    photo: BOTTLE_SIPPER,
     intro: "Sipper bottles and travel mugs printed with your photo and name — perfect for school, office, gym and travel.",
     about: "Durable 750 ml sipper bottles in classic, straw cap, sports cap, flip cap and silver styles, plus a silver travelling mug for tea and coffee on the go. Printed with your photo, name or logo — a useful gift for kids, friends, staff and teams.",
     // group = style button above the designs; each style shows its own bottle photo
@@ -988,7 +990,7 @@ function mockupHTML(p, d, photo, name, accent) {
     const extra = (p.photo.cls || "").split(" ").filter(Boolean).map((c) => " obj-photo-" + esc(c)).join("");
     return `<div class="obj obj-photo obj-photo-${esc(p.shape)}${extra}" style="aspect-ratio:${esc(p.photo.ar)}">
         <img class="obj-bg" src="${esc(p.photo.src)}" alt="" loading="lazy">
-        ${p.prints ? pr : `<div class="photo-print" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%${p.photo.bare && !photo ? ";visibility:hidden" : ""}">${pr}${hands}</div>`}
+        ${p.prints ? pr : `<div class="photo-print" style="left:${l}%;top:${t}%;width:${w}%;height:${h}%${p.photo.bare && !photo && !name ? ";visibility:hidden" : ""}">${pr}${hands}</div>`}
       </div>`;
   }
   const inner = {

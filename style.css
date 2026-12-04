@@ -898,3 +898,5 @@ h3 { letter-spacing: -0.01em; }
 .cover-shot.fill { object-fit: cover; }
 /* Coloured clothing photos (black, navy, grey…): print shown as is, since multiply would darken it into the fabric */
 .obj-photo-shot .garment-print { mix-blend-mode: normal; }
+/* Sipper photo: the print covers the bottle's own sample design, so it's shown as is rather than multiplied */
+.obj-photo-sipper .photo-print { mix-blend-mode: normal; }
