@@ -1737,11 +1737,13 @@ function setupDesignPage() {
       const edits = state.photo ? state.adj : null;
       // Heart clock: each heart has its own edits (the one being edited uses the live ones)
       const heartEdits = state.hearts && state.hearts.map((h, i) => (i === state.slot ? edits : h && h.adj));
-      const tex = new THREE.CanvasTexture(collage ? drawCollageCanvas(collage, heartEdits) : drawPrintCanvas(print, edits));
+      // Magic mug: a black mug whose photo fades into black at the top, like the 2D preview
+      const magic = p.photo && p.photo.cls === "magic";
+      const tex = new THREE.CanvasTexture(collage ? drawCollageCanvas(collage, heartEdits) : magic ? magicFade(drawPrintCanvas(print, edits)) : drawPrintCanvas(print, edits));
       tex.encoding = THREE.sRGBEncoding;
       tex.anisotropy = 4;
       const c = colorOf();
-      viewer.show(build3D(THREE, p.shape, r.width / (r.height || 1), tex, c && c.hex, p.cam));
+      viewer.show(build3D(THREE, magic ? "magicmug" : p.shape, r.width / (r.height || 1), tex, c && c.hex, p.cam));
     });
   }
   $("d-view").addEventListener("click", async (e) => {
@@ -2341,6 +2343,16 @@ function drawCollageCanvas(obj, adjs) {
   return cv;
 }
 
+// Magic mug texture: the photo fades into black at the top, like the colour-changing reveal
+function magicFade(cv) {
+  const ctx = cv.getContext("2d");
+  const g = ctx.createLinearGradient(0, 0, 0, cv.height);
+  [[0, 0.98], [0.12, 0.9], [0.27, 0.5], [0.46, 0]].forEach(([at, a]) => g.addColorStop(at, `rgba(10,10,10,${a})`));
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, cv.width, cv.height);
+  return cv;
+}
+
 // A simple 3D model of the product with the print on it. kind = the product's shape, aspect = print width / height.
 function build3D(THREE, kind, aspect, tex, color, cam) {
   const g = new THREE.Group();
@@ -2354,14 +2366,15 @@ function build3D(THREE, kind, aspect, tex, color, cam) {
     const len = Math.min((aspect * ph) / r, maxTurn);
     return add(new THREE.CylinderGeometry(r * 1.004, r * 1.004, ph, 96, 1, true, -len / 2, len), m, 0, y);
   };
-  if (kind === "mug") {
+  if (kind === "mug" || kind === "magicmug") {
+    const shell = kind === "magicmug" ? mat(0x141414) : white; // the magic mug is black outside
     const R = 1, H = 2.3;
-    add(new THREE.CylinderGeometry(R, R, H, 96, 1, true), white);
-    add(new THREE.CylinderGeometry(R * 0.94, R * 0.94, H, 96, 1, true), mat(color || 0xffffff, { side: THREE.BackSide }));
-    add(new THREE.RingGeometry(R * 0.94, R, 96), white, 0, H / 2).rotation.x = -Math.PI / 2;
-    add(new THREE.CircleGeometry(R * 0.94, 96), accent, 0, -H / 2 + 0.12).rotation.x = -Math.PI / 2;
-    add(new THREE.CircleGeometry(R, 96), white, 0, -H / 2).rotation.x = Math.PI / 2;
-    add(new THREE.TorusGeometry(0.55, 0.13, 20, 48, Math.PI), accent, R - 0.04).rotation.z = -Math.PI / 2;
+    add(new THREE.CylinderGeometry(R, R, H, 96, 1, true), shell);
+    add(new THREE.CylinderGeometry(R * 0.94, R * 0.94, H, 96, 1, true), kind === "magicmug" ? mat(0x141414, { side: THREE.BackSide }) : mat(color || 0xffffff, { side: THREE.BackSide }));
+    add(new THREE.RingGeometry(R * 0.94, R, 96), shell, 0, H / 2).rotation.x = -Math.PI / 2;
+    add(new THREE.CircleGeometry(R * 0.94, 96), kind === "magicmug" ? shell : accent, 0, -H / 2 + 0.12).rotation.x = -Math.PI / 2;
+    add(new THREE.CircleGeometry(R, 96), shell, 0, -H / 2).rotation.x = Math.PI / 2;
+    add(new THREE.TorusGeometry(0.55, 0.13, 20, 48, Math.PI), kind === "magicmug" ? shell : accent, R - 0.04).rotation.z = -Math.PI / 2;
     wrap(R, H * 0.82, Math.PI * 0.92);
   } else if (kind === "bottle") {
     const R = 0.75, H = 3.3;
