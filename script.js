@@ -83,7 +83,7 @@ const GARMENT_COLORS = [
 ];
 const HOODIE_COLORS = [
   { name: "White", hex: "#FFFFFF" }, { name: "Black", hex: "#1F1F1F" }, { name: "Grey Melange", hex: "#9E9E9E" },
-  { name: "Navy Blue", hex: "#1B2A4A" }, { name: "Maroon", hex: "#6D1B2B" },
+  { name: "Navy Blue", hex: "#1B2A4A" },
 ];
 
 // Heart collage wall clock (your own photo). Each slot is one heart window: [centre left %, centre top %, size %, rotation°]
@@ -745,14 +745,14 @@ const PRODUCT_PAGES = {
       highlights: [
         { title: "Warm & cosy", text: "Soft fleece inside to keep you warm on cool days." },
         { title: "Front, back or both", text: "Your photo, name or logo printed on the chest, across the back, or both." },
-        { title: "Five colours", text: "White, Black, Grey Melange, Navy Blue and Maroon." },
+        { title: "Four colours", text: "White, Black, Grey Melange and Navy Blue." },
         { title: "Kangaroo pocket", text: "A roomy front pocket and an adjustable drawstring hood." },
       ],
       specs: [
         ["Fabric", "Fleece-lined cotton blend"],
         ["Fit", "Unisex regular fit"],
         ["Sizes", "S, M, L, XL, XXL"],
-        ["Colours", "White, Black, Grey Melange, Navy Blue, Maroon"],
+        ["Colours", "White, Black, Grey Melange, Navy Blue"],
         ["Print", "Front, back or both"],
       ],
       care: ["Turn inside out before washing", "Wash in cold water with similar colours", "Do not iron directly on the print", "Dry in shade"],
