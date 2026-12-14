@@ -28,7 +28,10 @@
 }
 
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; scroll-padding-top: 130px; }
+html { scroll-behavior: smooth; }
+/* Links like #bulk stop below the sticky header. Set on the targets (not on the page) so typing in the header's search box doesn't make the page jump. */
+[id] { scroll-margin-top: 130px; }
+.site-header [id] { scroll-margin-top: 0; }
 body { margin: 0; font-family: var(--body); color: var(--ink); background: var(--white); -webkit-font-smoothing: antialiased; }
 a { color: var(--teal); }
 a:hover { color: var(--teal-dark); }
